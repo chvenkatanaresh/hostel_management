@@ -1,0 +1,12 @@
+{
+  "name": "drupal/hostel_management",
+  "type": "drupal-module",
+  "description": "Multi-hostel operations suite for managing hostels, staff, tenants, rent collection, expenses, inventory, and stock movements.",
+  "keywords": ["Drupal", "Hostel", "Property Management", "Rent", "Inventory"],
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://www.drupal.org/project/hostel_management",
+  "minimum-stability": "dev",
+  "require": {
+    "drupal/paragraphs": "^1.0"
+  }
+}

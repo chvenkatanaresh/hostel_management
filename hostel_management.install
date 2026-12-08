@@ -6,6 +6,18 @@
  */
 
 /**
+ * Implements hook_install().
+ */
+function hostel_management_install() {
+  for ($i = 10001; $i <= 10016; $i++) {
+    $fn = 'hostel_management_update_' . $i;
+    if (function_exists($fn)) {
+      $fn();
+    }
+  }
+}
+
+/**
  * Create the Hostel content type and its fields.
  */
 function hostel_management_update_10001() {

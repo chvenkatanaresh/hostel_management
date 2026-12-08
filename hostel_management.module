@@ -7,9 +7,24 @@
 
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_help().
+ */
+function hostel_management_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.hostel_management':
+      $output = '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('Hostel Management provides a multi-hostel owner portal for managing hostels, staff, tenants, rent collection, expenses, inventory, and stock movements.') . '</p>';
+      $output .= '<h3>' . t('Configuration') . '</h3>';
+      $output .= '<p>' . t('Assign the Owner role (or grant the "Access hostel owner dashboard" permission), create Hostel nodes assigned to an owner, and configure private file storage for tenant and staff documents.') . '</p>';
+      return $output;
+  }
+}
 
 /**
  * Implements hook_file_download().

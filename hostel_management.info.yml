@@ -1,5 +1,14 @@
-name: Hostel Management
+name: 'Hostel Management'
 type: module
-description: Provides hostel management functionality.
-core_version_requirement: ^11
-package: Custom
+description: 'Multi-hostel operations suite for managing hostels, staff, tenants, rent collection, expenses, inventory, and stock movements.'
+package: 'Hostel Management'
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
+  - drupal:user
+  - drupal:field
+  - drupal:datetime
+  - drupal:telephone
+  - drupal:file
+  - drupal:image
+  - paragraphs:paragraphs
