@@ -1,0 +1,95 @@
+owner_dashboard:
+  css:
+    theme:
+      css/owner-dashboard.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+
+dashboard_charts:
+  js:
+    https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js:
+      type: external
+      minified: true
+    js/dashboard-charts.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+
+hostel_detail:
+  css:
+    theme:
+      css/hostel-detail.css: {}
+
+staff_management:
+  css:
+    theme:
+      css/staff-management.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+
+tenant_management:
+  css:
+    theme:
+      css/tenant-management.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+
+expense_management:
+  css:
+    theme:
+      css/expense-management.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+
+inventory_management:
+  css:
+    theme:
+      css/inventory-management.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+
+stock_movement:
+  css:
+    theme:
+      css/stock-movement.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+
+header_superfish:
+  css:
+    base:
+      https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap:
+        type: external
+    theme:
+      css/header-superfish.css: {}
+      css/modern-saas.css: {}
+
+login_page:
+  css:
+    theme:
+      css/login-page.css: {}
+  js:
+    js/login-page.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+home_page:
+  css:
+    theme:
+      css/home-page.css: {}
+
+hostel_public_page:
+  css:
+    theme:
+      css/hostel-public-page.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax
+
+tenant_rent:
+  css:
+    theme:
+      css/tenant-rent.css: {}
+  dependencies:
+    - core/drupal.dialog.ajax

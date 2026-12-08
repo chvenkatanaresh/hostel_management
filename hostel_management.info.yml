@@ -1,0 +1,5 @@
+name: Hostel Management
+type: module
+description: Provides hostel management functionality.
+core_version_requirement: ^11
+package: Custom

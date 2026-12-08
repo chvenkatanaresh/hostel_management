@@ -1,0 +1,670 @@
+.owner-dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px;
+  color: #172b4d;
+}
+
+/* Dashboard header */
+.owner-dashboard-header {
+  margin-bottom: 32px;
+}
+
+.owner-dashboard-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: #172b4d;
+}
+
+.owner-dashboard-header p {
+  color: #64748b;
+  font-size: 15px;
+  margin: 0;
+}
+
+/* Summary cards */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.dashboard-card {
+  background: #fff;
+  border: 1px solid #e5eaf0;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.card-value {
+  font-size: 30px;
+  font-weight: 700;
+  color: #172b4d;
+  line-height: 1.2;
+}
+
+.card-title {
+  color: #64748b;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* Hostel section */
+.dashboard-section {
+  background: #fff;
+  border: 1px solid #e5eaf0;
+  border-radius: 14px;
+  padding: 26px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.dashboard-section h2 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 22px;
+}
+
+.hostel-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hostel-card {
+  border: 1px solid #e5eaf0;
+  border-radius: 12px;
+  padding: 22px;
+  background: #f8fafc;
+}
+
+.hostel-card h3 {
+  font-size: 18px;
+  margin: 0 0 12px;
+  color: #172b4d;
+}
+
+.hostel-card p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.hostel-status {
+  display: inline-block;
+  padding: 6px 13px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .owner-dashboard {
+    padding: 18px;
+  }
+
+  .dashboard-cards,
+  .hostel-list {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-section {
+    padding: 18px;
+  }
+}
+
+/* Dashboard Section Header */
+.dashboard-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.dashboard-section-header a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.dashboard-section-header a:hover {
+  text-decoration: underline;
+}
+
+/* Tenant Statistics */
+.tenant-statistics-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tenant-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.tenant-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.tenant-stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.tenant-stat-label {
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.tenant-stat-active .tenant-stat-icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tenant-stat-inactive .tenant-stat-icon {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.dashboard-empty-state {
+  padding: 30px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+  .tenant-statistics-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Staff Statistics */
+.staff-statistics-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.staff-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.staff-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.staff-stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.staff-stat-label {
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.staff-stat-active .staff-stat-icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.staff-stat-inactive .staff-stat-icon {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+@media (max-width: 768px) {
+  .staff-statistics-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Inventory Management Section */
+.inventory-statistics {
+  margin-top: 24px;
+}
+
+.inventory-statistics p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+/* Inventory Statistics */
+.inventory-statistics-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.inventory-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.inventory-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.inventory-stat-label {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.inventory-stat-low {
+  border-left: 4px solid #f59e0b;
+}
+
+.inventory-stat-out {
+  border-left: 4px solid #ef4444;
+}
+
+@media (max-width: 768px) {
+  .inventory-statistics-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dashboard-actions a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dashboard-actions a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .dashboard-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* Inventory Stock Alerts */
+.inventory-stock-alerts {
+  margin-top: 25px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.inventory-stock-alerts h3 {
+  margin: 0 0 18px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.inventory-alert-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.inventory-stock-alerts .inventory-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.inventory-stock-alerts .inventory-table th,
+.inventory-stock-alerts .inventory-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.inventory-no-alerts {
+  padding: 15px;
+  color: #15803d;
+  background: #f0fdf4;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.inventory-status--low_stock {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.inventory-status--out_of_stock {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+@media (max-width: 768px) {
+  .inventory-stock-alerts {
+    padding: 12px;
+  }
+
+  .inventory-stock-alerts .inventory-table {
+    min-width: 650px;
+  }
+}
+
+/* Inventory Report Filters */
+.inventory-report-filters {
+  margin: 20px 0 25px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.inventory-report-filters form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+
+.inventory-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 180px;
+  flex: 1;
+}
+
+.inventory-filter-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.inventory-filter-group select,
+.inventory-filter-group input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.inventory-report-filters button {
+  min-height: 42px;
+  padding: 9px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inventory-report-filters a {
+  padding: 10px 12px;
+  color: #4b5563;
+  text-decoration: none;
+}
+
+@media (max-width: 768px) {
+  .inventory-report-filters form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .inventory-filter-group {
+    width: 100%;
+  }
+}
+
+/* SaaS Dashboard Enhancements */
+.owner-dashboard-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.owner-dashboard-topbar .owner-dashboard-header {
+  margin-bottom: 0;
+}
+
+.owner-dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dashboard-hostel-filter select {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.dashboard-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+
+.hm-btn--sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.hm-btn--primary {
+  background: #4f46e5;
+  color: #fff !important;
+}
+
+.hm-btn--primary:hover {
+  background: #4338ca;
+}
+
+.hm-btn--secondary {
+  background: #fff;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1;
+}
+
+.hm-btn--secondary:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.card-icon--indigo { background: #eef2ff; color: #4f46e5; }
+.card-icon--emerald { background: #ecfdf5; color: #059669; }
+.card-icon--sky { background: #f0f9ff; color: #0284c7; }
+.card-icon--amber { background: #fffbeb; color: #d97706; }
+
+.card-sub {
+  font-size: 16px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.dashboard-analytics-grid,
+.dashboard-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.dashboard-chart-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  height: 260px;
+  width: 100%;
+}
+
+.chart-canvas-wrap--donut {
+  height: 240px;
+}
+
+.section-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.hostel-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hostel-card-top h3 {
+  margin: 0;
+}
+
+.hostel-card-top h3 a {
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.hostel-card-top h3 a:hover {
+  color: #4f46e5;
+}
+
+.hostel-card-meta {
+  margin: 0 0 8px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.hostel-card-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.hostel-card-footer a {
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hostel-status--inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+@media (max-width: 900px) {
+  .dashboard-analytics-grid,
+  .dashboard-two-col {
+    grid-template-columns: 1fr;
+  }
+}

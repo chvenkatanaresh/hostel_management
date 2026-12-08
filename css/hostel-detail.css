@@ -1,0 +1,70 @@
+/* Hostel detail page */
+.node--type-hostel {
+    max-width: 1050px;
+    margin: 35px auto;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+}
+
+/* Hostel title */
+.node--type-hostel h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #172b4d;
+    margin-bottom: 28px;
+}
+
+/* Hide author and date */
+.node--type-hostel .node__meta {
+    display: none;
+}
+
+/* Information fields */
+.node--type-hostel .field {
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    background: #f8fafc;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+}
+
+.node--type-hostel .field__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.node--type-hostel .field__item {
+    font-size: 16px;
+    color: #172b4d;
+    line-height: 1.7;
+}
+
+/* Links */
+.node--type-hostel .field__item a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.node--type-hostel .field__item a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+    .node--type-hostel {
+        margin: 15px;
+        padding: 20px;
+    }
+
+    .node--type-hostel h1 {
+        font-size: 24px;
+    }
+}

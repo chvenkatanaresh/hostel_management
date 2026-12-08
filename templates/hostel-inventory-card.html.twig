@@ -1,0 +1,53 @@
+<div class="nf-rent-receipt-card">
+  <div class="nf-receipt-header">
+    <div>
+      <span class="nf-receipt-eyebrow">Inventory Item</span>
+      <h3>{{ name }}</h3>
+    </div>
+    <span class="inventory-status {{ status_class }}">{{ status }}</span>
+  </div>
+
+  <div class="nf-receipt-amount-box">
+    <span>Current Stock</span>
+    <strong>{{ quantity }} {{ unit }}</strong>
+  </div>
+
+  <div class="nf-receipt-grid">
+    <div class="nf-receipt-item">
+      <span>Hostel</span>
+      <strong>{{ hostel }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Category</span>
+      <strong>{{ category }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Minimum Stock</span>
+      <strong>{{ minimum_stock }} {{ unit }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Purchase Price</span>
+      <strong>{{ purchase_price }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Purchase Date</span>
+      <strong>{{ purchase_date }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Supplier</span>
+      <strong>{{ supplier }} ({{ supplier_phone }})</strong>
+    </div>
+  </div>
+
+  {% if description %}
+    <div class="nf-receipt-notes">
+      <span>Description</span>
+      <p>{{ description|nl2br }}</p>
+    </div>
+  {% endif %}
+
+  <div class="nf-receipt-footer" style="gap:10px;">
+    <a href="{{ restock_url }}" class="nf-receipt-edit-btn use-ajax" data-dialog-type="modal" data-dialog-options='{"width":640}' style="background:#0ea5e9;">+ Restock</a>
+    <a href="{{ edit_url }}" class="nf-receipt-edit-btn use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>Edit Item</a>
+  </div>
+</div>

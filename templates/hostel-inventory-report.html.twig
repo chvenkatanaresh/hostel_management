@@ -1,0 +1,128 @@
+
+{% import '@hostel_management/_action-icons.html.twig' as icons %}
+<div class="inventory-report-page">
+
+  <div class="inventory-report-header">
+    <a href="{{ export_url }}" class="btn btn-outline-secondary btn-sm">
+      Export CSV
+    </a>
+    <a href="{{ path('hostel_management.inventory_list') }}">
+      Manage Inventory →
+    </a>
+  </div>
+
+  {# Overall Summary #}
+
+  {# Inventory Report Filters #}
+  <form method="get" action="{{ path('hostel_management.inventory_report') }}" class="hm-filter-form" style="margin-bottom:20px;">
+    {% if hostels|length > 1 %}
+      <select name="hostel" id="inventory-hostel">
+        <option value="all" {% if selected_hostel == 'all' %}selected{% endif %}>All Hostels</option>
+        {% for hostel in hostels %}
+          <option value="{{ hostel.id }}" {% if selected_hostel == hostel.id ~ '' %}selected{% endif %}>
+            {{ hostel.label }}
+          </option>
+        {% endfor %}
+      </select>
+    {% endif %}
+
+    <input
+      type="date"
+      id="date-from"
+      name="date_from"
+      value="{{ date_from }}"
+      title="Purchase Date From"
+      aria-label="Purchase Date From"
+    >
+
+    <input
+      type="date"
+      id="date-to"
+      name="date_to"
+      value="{{ date_to }}"
+      title="Purchase Date To"
+      aria-label="Purchase Date To"
+    >
+
+    <button type="submit">Apply Filters</button>
+    <a href="{{ path('hostel_management.inventory_report') }}">Reset</a>
+  </form>
+
+  <div class="inventory-report-summary">
+
+    <div class="inventory-report-card">
+      <div class="inventory-report-value">{{ overall_items }}</div>
+      <div class="inventory-report-label">Total Items</div>
+    </div>
+
+    <div class="inventory-report-card inventory-stat-low">
+      <div class="inventory-report-value">{{ overall_low_stock }}</div>
+      <div class="inventory-report-label">Low Stock</div>
+    </div>
+
+    <div class="inventory-report-card inventory-stat-out">
+      <div class="inventory-report-value">{{ overall_out_of_stock }}</div>
+      <div class="inventory-report-label">Out of Stock</div>
+    </div>
+
+    <div class="inventory-report-card">
+      <div class="inventory-report-value">{{ overall_value }}</div>
+      <div class="inventory-report-label">Total Inventory Value</div>
+    </div>
+
+  </div>
+
+  {# Hostel-wise Report #}
+  <div class="inventory-report-table-wrapper">
+
+    <h3>Hostel-wise Breakdown</h3>
+
+    <table class="inventory-table">
+      <thead>
+        <tr>
+          <th>Hostel Name</th>
+          <th>Total Items</th>
+          <th>Low Stock</th>
+          <th>Out of Stock</th>
+          <th>Inventory Value</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for report in reports %}
+          <tr>
+            <td>{{ report.hostel }}</td>
+            <td>{{ report.total_items }}</td>
+            <td>
+              {% if report.low_stock > 0 %}
+                <a href="{{ report.low_stock_url }}" class="inventory-status inventory-status--low_stock">{{ report.low_stock }}</a>
+              {% else %}
+                {{ report.low_stock }}
+              {% endif %}
+            </td>
+            <td>
+              {% if report.out_of_stock > 0 %}
+                <a href="{{ report.out_of_stock_url }}" class="inventory-status inventory-status--out_of_stock">{{ report.out_of_stock }}</a>
+              {% else %}
+                {{ report.out_of_stock }}
+              {% endif %}
+            </td>
+            <td>{{ report.inventory_value }}</td>
+            <td class="hm-actions-cell">
+              {{ icons.icon_link(report.view_url, 'View Inventory', 'view') }}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="inventory-empty">
+              No hostel inventory records found.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+
+</div>

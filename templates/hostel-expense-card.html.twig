@@ -1,0 +1,46 @@
+<div class="nf-rent-receipt-card">
+  <div class="nf-receipt-amount-box">
+    <div>
+      <span>Amount</span>
+      <strong>{{ amount }}</strong>
+    </div>
+    <span class="hm-pill">{{ category }}</span>
+  </div>
+
+  <div class="nf-receipt-grid">
+    <div class="nf-receipt-item">
+      <span>Hostel</span>
+      <strong>{{ hostel }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Expense Date</span>
+      <strong>{{ date }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Category</span>
+      <strong>{{ category }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Payment Mode</span>
+      <strong>{{ payment_mode }}</strong>
+    </div>
+  </div>
+
+  {% if description %}
+    <div class="nf-receipt-notes">
+      <span>Description</span>
+      <p>{{ description|nl2br }}</p>
+    </div>
+  {% endif %}
+
+  {% if receipt_url %}
+    <div class="nf-receipt-notes">
+      <span>Receipt Attachment</span>
+      <p><a href="{{ receipt_url }}" target="_blank" rel="noopener noreferrer">{{ receipt_name ?: 'Download Receipt' }} ↗</a></p>
+    </div>
+  {% endif %}
+
+  <div class="nf-receipt-footer">
+    <a href="{{ edit_url }}" class="nf-receipt-edit-btn use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>Edit Expense</a>
+  </div>
+</div>

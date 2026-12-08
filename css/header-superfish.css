@@ -1,0 +1,397 @@
+/**
+ * @file
+ * Responsive layout & horizontal overflow fixes for Bootstrap 5 + Superfish.
+ */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+main[role="main"],
+main[role="main"] .row>*,
+main[role="main"] .col-12,
+.region-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Modern SaaS Page Title */
+.block-page-title-block {
+  margin: 24px 0 4px;
+  padding: 0 12px;
+}
+
+.block-page-title-block h1,
+h1.page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.block-page-title-block h1::before,
+h1.page-title::before {
+  content: '';
+  width: 4px;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4f46e5 0%, #0ea5e9 100%);
+  flex-shrink: 0;
+}
+
+/* Ensure all module containers fit cleanly inside Bootstrap 5 containers */
+.owner-dashboard,
+.staff-management,
+.tenant-management,
+.tenant-rent-management,
+.expense-management,
+.inventory-management,
+.stock-movement-management,
+.inventory-report-page {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  padding: 8px 12px 24px !important;
+}
+
+/* Prevent wide tables from pushing the viewport wider than 100% */
+.staff-table-wrapper,
+.tenant-table-wrapper,
+.tenant-rent-table-wrapper,
+.expense-table-wrapper,
+.inventory-table-wrapper,
+.stock-movement-table-wrapper,
+.inventory-report-table-wrapper,
+.inventory-alert-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Clean light SaaS navbar so the NestFlow logo & menu have crisp contrast */
+header[role="banner"] .navbar {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+  padding: 10px 0 !important;
+  --bs-navbar-color: #334155;
+  --bs-navbar-hover-color: #4f46e5;
+  --bs-navbar-active-color: #4f46e5;
+  --bs-navbar-toggler-border-color: #cbd5e1;
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2815, 23, 42, 0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+header[role="banner"] .navbar>.container,
+header[role="banner"] .navbar>.container-fluid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Fix logo sizing and prevent Site Title from overlapping the menu */
+header[role="banner"] .navbar-brand {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-right: 1rem !important;
+  padding: 0 !important;
+}
+
+header[role="banner"] .navbar-brand .site-logo {
+  display: flex;
+  align-items: center;
+}
+
+header[role="banner"] .navbar-brand img {
+  height: 38px !important;
+  width: auto !important;
+  max-width: 200px;
+  margin: 0 !important;
+  display: block;
+}
+
+/* Hide redundant uppercase site-title when the NestFlow logo already shows the wordmark */
+header[role="banner"] .navbar-brand .site-logo+div .site-title {
+  display: none;
+}
+
+header[role="banner"] .navbar-brand a.site-title {
+  color: #0f172a !important;
+  font-size: 1.25rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  white-space: nowrap;
+}
+
+header[role="banner"] .navbar-collapse {
+  flex-grow: 0 !important;
+  margin-left: auto;
+}
+
+header[role="banner"] .navbar-toggler {
+  border-color: #cbd5e1 !important;
+  background-color: #f8fafc;
+}
+
+/* Override Superfish default light-blue box & underlines */
+header[role="banner"] .sf-menu,
+header[role="banner"] .sf-menu.sf-style-default,
+header[role="banner"] .sf-menu.sf-style-white,
+header[role="banner"] .sf-menu.sf-style-black,
+header[role="banner"] .sf-menu.sf-style-blue {
+  float: none !important;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+header[role="banner"] .sf-menu>li,
+header[role="banner"] .sf-menu.sf-style-default>li,
+header[role="banner"] .sf-menu.sf-style-white>li,
+header[role="banner"] .sf-menu.sf-style-black>li,
+header[role="banner"] .sf-menu.sf-style-blue>li {
+  float: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  margin: 0 !important;
+  height: auto !important;
+}
+
+header[role="banner"] .sf-menu>li>a,
+header[role="banner"] .sf-menu>li>span.nolink,
+header[role="banner"] .sf-menu.sf-style-default>li>a,
+header[role="banner"] .sf-menu.sf-style-default>li>span.nolink {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 38px !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #334155 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+header[role="banner"] .sf-menu>li:hover>a,
+header[role="banner"] .sf-menu>li:hover>span.nolink,
+header[role="banner"] .sf-menu>li.sfHover>a,
+header[role="banner"] .sf-menu>li.sfHover>span.nolink,
+header[role="banner"] .sf-menu>li.active-trail>a,
+header[role="banner"] .sf-menu>li.active-trail>span.nolink,
+header[role="banner"] .sf-menu>li.menu-item--active-trail>a,
+header[role="banner"] .sf-menu>li.menu-item--active-trail>span.nolink,
+header[role="banner"] .sf-menu>li:has(a.is-active, .active-trail, .menu-item--active-trail)>a,
+header[role="banner"] .sf-menu>li:has(a.is-active, .active-trail, .menu-item--active-trail)>span.nolink,
+header[role="banner"] .sf-menu>li>a.is-active {
+  background: #eef2ff !important;
+  color: #4f46e5 !important;
+  font-weight: 700 !important;
+}
+
+/* Subtle dropdown caret */
+header[role="banner"] .sf-menu .sf-sub-indicator {
+  position: static !important;
+  display: inline-block;
+  width: auto !important;
+  height: auto !important;
+  margin-left: 2px;
+  text-indent: 0 !important;
+  font-size: 10px;
+  opacity: 0.75;
+  color: currentColor !important;
+}
+
+/* Floating Dropdown Panels */
+header[role="banner"] .sf-menu ul,
+header[role="banner"] .sf-menu.sf-style-default ul {
+  top: 100% !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 6px !important;
+  margin-top: 6px !important;
+  min-width: 225px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+  z-index: 1050 !important;
+}
+
+header[role="banner"] .sf-menu ul li,
+header[role="banner"] .sf-menu.sf-style-default ul li {
+  background: transparent !important;
+  border: 0 !important;
+  width: 100%;
+}
+
+header[role="banner"] .sf-menu ul li a,
+header[role="banner"] .sf-menu ul li span.nolink,
+header[role="banner"] .sf-menu.sf-style-default ul li a {
+  display: block !important;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #334155 !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+header[role="banner"] .sf-menu ul li a:hover,
+header[role="banner"] .sf-menu ul li.sfHover>a,
+header[role="banner"] .sf-menu ul li a.is-active {
+  background: #f1f5f9 !important;
+  color: #4f46e5 !important;
+}
+
+/* Clean up any remaining Bootstrap nav-link in nav_main/nav_additional */
+header[role="banner"] .navbar-nav .nav-link {
+  color: #334155 !important;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 9px 14px;
+  border-radius: 8px;
+}
+
+header[role="banner"] .navbar-nav .nav-link:hover,
+header[role="banner"] .navbar-nav .nav-link.is-active,
+header[role="banner"] .navbar-nav .nav-link.active,
+header[role="banner"] .navbar-nav .nav-item:has(.is-active, .active)>.nav-link {
+  background: #eef2ff;
+  color: #4f46e5 !important;
+}
+
+/* Responsive grids & filter forms across all pages */
+@media (max-width: 991.98px) {
+  header[role="banner"] .navbar-collapse {
+    width: 100%;
+    margin-left: 0;
+    padding-top: 12px;
+  }
+
+  header[role="banner"] .sf-menu.sf-accordion {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px;
+    padding: 8px !important;
+    margin-top: 8px !important;
+  }
+
+  header[role="banner"] .sf-menu.sf-accordion ul {
+    position: static !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    margin-top: 2px !important;
+    padding-left: 12px !important;
+    background: #f8fafc !important;
+  }
+
+  .inventory-summary,
+  .dashboard-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+
+  .dashboard-cards,
+  .inventory-summary,
+  .staff-summary,
+  .tenant-summary,
+  .tenant-rent-summary,
+  .expense-summary,
+  .inventory-report-summary,
+  .hostel-list {
+    grid-template-columns: 1fr !important;
+  }
+
+  .staff-page-header,
+  .tenant-page-header,
+  .tenant-rent-page-header,
+  .expense-page-header,
+  .inventory-page-header,
+  .stock-movement-header,
+  .inventory-report-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .hm-filter-form,
+  .tenant-filter-form,
+  .expense-filter-form,
+  .inventory-filter-form {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+}
+
+.sf-accordion-toggle a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+/* Tenant Rent "For the period" fieldset grouping */
+.nf-period-group {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  background: #f8fafc;
+}
+
+.nf-period-group legend {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  padding: 0 6px;
+  width: auto;
+  float: none;
+}
+
+.nf-period-group .fieldset-wrapper {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .nf-period-group .fieldset-wrapper {
+    grid-template-columns: 1fr;
+  }
+}

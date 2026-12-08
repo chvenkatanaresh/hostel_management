@@ -1,0 +1,87 @@
+<div class="nf-person-card nf-person-card--compact">
+  <div class="nf-person-cover nf-person-cover--staff"></div>
+
+  <div class="nf-person-hero">
+    <div class="nf-person-identity">
+      {% if photo_url %}
+        <img src="{{ photo_url }}" alt="{{ name }}" class="nf-person-avatar-lg">
+      {% else %}
+        <div class="nf-person-avatar-lg nf-person-avatar-lg--initials nf-person-avatar-lg--staff" aria-hidden="true">{{ initials ?: 'S' }}</div>
+      {% endif %}
+
+      <div class="nf-person-title-wrap">
+        <h3>{{ name }}</h3>
+        <div class="nf-person-sub">{{ hostel }} · {{ designation }}</div>
+      </div>
+    </div>
+
+    <div class="nf-person-hero-right">
+      <div class="nf-person-metric">
+        <span>Monthly Salary</span>
+        <strong>{{ salary }}</strong>
+      </div>
+      <span class="staff-status {{ status_class }}">{{ status }}</span>
+    </div>
+  </div>
+
+  <div class="nf-person-body">
+    <div class="nf-receipt-grid nf-person-grid--3col">
+      <div class="nf-receipt-item">
+        <span>Phone</span>
+        <strong>{{ phone }}</strong>
+      </div>
+      <div class="nf-receipt-item">
+        <span>Email</span>
+        <strong>{{ email }}</strong>
+      </div>
+      <div class="nf-receipt-item">
+        <span>Designation</span>
+        <strong>{{ designation }}</strong>
+      </div>
+      <div class="nf-receipt-item">
+        <span>Joining Date</span>
+        <strong>{{ joining_date }}</strong>
+      </div>
+      <div class="nf-receipt-item">
+        <span>Exit Date</span>
+        <strong>{{ exit_date }}</strong>
+      </div>
+      <div class="nf-receipt-item">
+        <span>Hostel</span>
+        <strong>{{ hostel }}</strong>
+      </div>
+    </div>
+
+    {% if address or address_proofs %}
+      <div class="nf-person-extras-row{% if address and address_proofs %} nf-person-extras-row--2col{% endif %}">
+        {% if address %}
+          <div class="nf-receipt-notes">
+            <span>Address</span>
+            <p>{{ address|nl2br }}</p>
+          </div>
+        {% endif %}
+
+        {% if address_proofs %}
+          <div class="nf-receipt-notes">
+            <span>Address Proofs</span>
+            <div class="nf-proof-list">
+              {% for proof in address_proofs %}
+                {% if proof.url %}
+                  <a href="{{ proof.url }}" target="_blank" rel="noopener noreferrer" class="nf-proof-chip">
+                    {{ proof.title }} ↗
+                  </a>
+                {% else %}
+                  <span class="nf-proof-chip">{{ proof.title }}</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="nf-receipt-footer">
+      <a href="{{ edit_url }}" class="nf-receipt-edit-btn use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>Edit Staff</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,2027 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Hostel Management.
+ */
+
+/**
+ * Create the Hostel content type and its fields.
+ */
+function hostel_management_update_10001() {
+  // Create the Hostel content type.
+  $node_type = \Drupal\node\Entity\NodeType::load('hostel');
+
+  if (!$node_type) {
+    $node_type = \Drupal\node\Entity\NodeType::create([
+      'type' => 'hostel',
+      'name' => 'Hostel',
+      'description' => 'Hostel information and owner assignment.',
+    ]);
+    $node_type->save();
+  }
+
+  // Define the fields.
+  $fields = [
+    'field_hostel_owner' => [
+      'label' => 'Hostel Owner',
+      'type' => 'entity_reference',
+      'settings' => [
+        'target_type' => 'user',
+      ],
+      'required' => TRUE,
+    ],
+    'field_hostel_address' => [
+      'label' => 'Address',
+      'type' => 'string_long',
+      'settings' => [],
+      'required' => TRUE,
+    ],
+    'field_hostel_phone' => [
+      'label' => 'Contact Number',
+      'type' => 'string',
+      'settings' => [
+        'max_length' => 30,
+      ],
+      'required' => TRUE,
+    ],
+    'field_hostel_email' => [
+      'label' => 'Email',
+      'type' => 'email',
+      'settings' => [],
+      'required' => FALSE,
+    ],
+    'field_hostel_status' => [
+      'label' => 'Hostel Status',
+      'type' => 'list_string',
+      'settings' => [
+        'allowed_values' => [
+          'active' => 'Active',
+          'inactive' => 'Inactive',
+        ],
+      ],
+      'required' => TRUE,
+    ],
+  ];
+
+  foreach ($fields as $field_name => $field) {
+    if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', $field_name)) {
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'type' => $field['type'],
+        'settings' => $field['settings'],
+        'cardinality' => 1,
+      ])->save();
+    }
+
+    if (!\Drupal\field\Entity\FieldConfig::loadByName('node', 'hostel', $field_name)) {
+      \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'bundle' => 'hostel',
+        'label' => $field['label'],
+        'required' => $field['required'],
+      ])->save();
+    }
+  }
+
+  return 'Created Hostel content type and fields.';
+}
+
+
+/**
+ * Restrict Hostel Owner field to users with the Owner role.
+ */
+function hostel_management_update_10002() {
+  $field = \Drupal\field\Entity\FieldConfig::loadByName(
+    'node',
+    'hostel',
+    'field_hostel_owner'
+  );
+
+  if (!$field) {
+    throw new \Drupal\Core\Utility\UpdateException(
+      'Hostel Owner field was not found.'
+    );
+  }
+
+  $settings = $field->getSettings();
+
+  $settings['handler'] = 'default:user';
+  $settings['handler_settings'] = [
+    'include_anonymous' => FALSE,
+    'filter' => [
+      'type' => 'role',
+      'role' => [
+        'owner' => 'owner',
+      ],
+    ],
+    'sort' => [
+      'field' => 'name',
+      'direction' => 'asc',
+    ],
+  ];
+
+  $field->setSettings($settings);
+  $field->save();
+
+  return 'Hostel Owner selection restricted to Owner role.';
+}
+
+
+/**
+ * Create Staff content type and its fields.
+ */
+function hostel_management_update_10003() {
+  // Ensure required core field modules are enabled.
+  $module_handler = \Drupal::moduleHandler();
+  $modules_to_install = array_filter(
+    ['telephone', 'datetime', 'options'],
+    static fn(string $module): bool => !$module_handler->moduleExists($module)
+  );
+  if ($modules_to_install) {
+    \Drupal::service('module_installer')->install($modules_to_install);
+  }
+
+  // Create Staff content type.
+  $node_type = \Drupal\node\Entity\NodeType::load('staff');
+
+  if (!$node_type) {
+    $node_type = \Drupal\node\Entity\NodeType::create([
+      'type' => 'staff',
+      'name' => 'Staff',
+      'description' => 'Hostel staff information.',
+    ]);
+    $node_type->save();
+  }
+
+  // Define Staff fields.
+  $fields = [
+    'field_staff_hostel' => [
+      'label' => 'Hostel',
+      'type' => 'entity_reference',
+      'settings' => [
+        'target_type' => 'node',
+      ],
+      'required' => TRUE,
+    ],
+    'field_staff_phone' => [
+      'label' => 'Phone Number',
+      'type' => 'telephone',
+      'settings' => [],
+      'required' => TRUE,
+    ],
+    'field_staff_email' => [
+      'label' => 'Email',
+      'type' => 'email',
+      'settings' => [],
+      'required' => FALSE,
+    ],
+    'field_staff_designation' => [
+      'label' => 'Designation',
+      'type' => 'string',
+      'settings' => [
+        'max_length' => 255,
+      ],
+      'required' => TRUE,
+    ],
+    'field_staff_joining_date' => [
+      'label' => 'Joining Date',
+      'type' => 'datetime',
+      'settings' => [
+        'datetime_type' => 'date',
+      ],
+      'required' => TRUE,
+    ],
+    'field_staff_salary' => [
+      'label' => 'Monthly Salary',
+      'type' => 'decimal',
+      'settings' => [
+        'precision' => 10,
+        'scale' => 2,
+      ],
+      'required' => TRUE,
+    ],
+    'field_staff_status' => [
+      'label' => 'Staff Status',
+      'type' => 'list_string',
+      'settings' => [
+        'allowed_values' => [
+          'active' => 'Active',
+          'inactive' => 'Inactive',
+        ],
+      ],
+      'required' => TRUE,
+    ],
+  ];
+
+  foreach ($fields as $field_name => $field) {
+
+    if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', $field_name)) {
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'type' => $field['type'],
+        'settings' => $field['settings'],
+        'cardinality' => 1,
+      ])->save();
+    }
+
+    if (!\Drupal\field\Entity\FieldConfig::loadByName('node', 'staff', $field_name)) {
+      $field_config = \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'bundle' => 'staff',
+        'label' => $field['label'],
+        'required' => $field['required'],
+      ]);
+
+      if ($field_name === 'field_staff_hostel') {
+        $field_config->setSetting('handler', 'default:node');
+        $field_config->setSetting('handler_settings', [
+          'target_bundles' => [
+            'hostel' => 'hostel',
+          ],
+        ]);
+      }
+
+      $field_config->save();
+    }
+  }
+
+  // Configure Staff form display.
+  $form_storage = \Drupal::entityTypeManager()
+    ->getStorage('entity_form_display');
+
+  $form_display = $form_storage->load('node.staff.default');
+
+  if (!$form_display) {
+    $form_display = $form_storage->create([
+      'targetEntityType' => 'node',
+      'bundle' => 'staff',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  $widgets = [
+    'field_staff_hostel' => 'options_select',
+    'field_staff_phone' => 'telephone_default',
+    'field_staff_email' => 'email_default',
+    'field_staff_designation' => 'string_textfield',
+    'field_staff_joining_date' => 'datetime_default',
+    'field_staff_salary' => 'number',
+    'field_staff_status' => 'options_select',
+  ];
+
+  $weight = 0;
+  foreach ($widgets as $field_name => $widget) {
+    $form_display->setComponent($field_name, [
+      'type' => $widget,
+      'weight' => $weight++,
+    ]);
+  }
+
+  $form_display->save();
+
+  // Configure Staff view display.
+  $view_storage = \Drupal::entityTypeManager()
+    ->getStorage('entity_view_display');
+
+  $view_display = $view_storage->load('node.staff.default');
+
+  if (!$view_display) {
+    $view_display = $view_storage->create([
+      'targetEntityType' => 'node',
+      'bundle' => 'staff',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  $formatters = [
+    'field_staff_hostel' => 'entity_reference_label',
+    'field_staff_phone' => 'telephone_link',
+    'field_staff_email' => 'email_mailto',
+    'field_staff_designation' => 'string',
+    'field_staff_joining_date' => 'datetime_default',
+    'field_staff_salary' => 'number_decimal',
+    'field_staff_status' => 'list_default',
+  ];
+
+  $weight = 0;
+  foreach ($formatters as $field_name => $formatter) {
+    $view_display->setComponent($field_name, [
+      'label' => 'above',
+      'type' => $formatter,
+      'weight' => $weight++,
+    ]);
+  }
+
+  $view_display->save();
+
+  return 'Staff content type, fields and displays created.';
+}
+
+
+/**
+ * Create Tenant content type and its fields.
+ */
+function hostel_management_update_10004() {
+
+  // Create Tenant content type.
+  $type = \Drupal\node\Entity\NodeType::create([
+    'type' => 'tenant',
+    'name' => 'Tenant',
+    'description' => 'Stores hostel tenant information.',
+  ]);
+  $type->save();
+
+  // Define Tenant fields.
+  $fields = [
+
+    'field_tenant_hostel' => [
+      'label' => 'Hostel',
+      'type' => 'entity_reference',
+      'settings' => [
+        'target_type' => 'node',
+      ],
+    ],
+
+    'field_tenant_room' => [
+      'label' => 'Room Number',
+      'type' => 'string',
+    ],
+
+    'field_tenant_phone' => [
+      'label' => 'Phone Number',
+      'type' => 'telephone',
+    ],
+
+    'field_tenant_email' => [
+      'label' => 'Email Address',
+      'type' => 'email',
+    ],
+
+    'field_tenant_joining_date' => [
+      'label' => 'Joining Date',
+      'type' => 'datetime',
+      'settings' => [
+        'datetime_type' => 'date',
+      ],
+    ],
+
+    'field_tenant_monthly_rent' => [
+      'label' => 'Monthly Rent',
+      'type' => 'decimal',
+      'settings' => [
+        'precision' => 10,
+        'scale' => 2,
+      ],
+    ],
+
+    'field_tenant_security_deposit' => [
+      'label' => 'Security Deposit',
+      'type' => 'decimal',
+      'settings' => [
+        'precision' => 10,
+        'scale' => 2,
+      ],
+    ],
+
+    'field_tenant_status' => [
+      'label' => 'Tenant Status',
+      'type' => 'list_string',
+      'settings' => [
+        'allowed_values' => [
+          'active' => 'Active',
+          'inactive' => 'Inactive',
+        ],
+      ],
+    ],
+  ];
+
+  // Create field storage and field instances.
+  foreach ($fields as $field_name => $definition) {
+
+    $storage = \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => $field_name,
+      'entity_type' => 'node',
+      'type' => $definition['type'],
+      'settings' => $definition['settings'] ?? [],
+      'cardinality' => 1,
+    ]);
+    $storage->save();
+
+    $field = \Drupal\field\Entity\FieldConfig::create([
+      'field_name' => $field_name,
+      'entity_type' => 'node',
+      'bundle' => 'tenant',
+      'label' => $definition['label'],
+      'required' => TRUE,
+      'settings' => [],
+    ]);
+    $field->save();
+  }
+
+  // Restrict Hostel reference to Hostel content.
+  $hostel_field = \Drupal\field\Entity\FieldConfig::load(
+    'node.tenant.field_tenant_hostel'
+  );
+
+  $hostel_field->setSetting('handler', 'default:node');
+  $hostel_field->setSetting('handler_settings', [
+    'target_bundles' => [
+      'hostel' => 'hostel',
+    ],
+    'sort' => [
+      'field' => 'title',
+      'direction' => 'ASC',
+    ],
+  ]);
+  $hostel_field->save();
+
+  // Configure Tenant form display.
+  $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::create([
+    'targetEntityType' => 'node',
+    'bundle' => 'tenant',
+    'mode' => 'default',
+    'status' => TRUE,
+  ]);
+
+  $widgets = [
+    'field_tenant_hostel' => 'options_select',
+    'field_tenant_room' => 'string_textfield',
+    'field_tenant_phone' => 'telephone_default',
+    'field_tenant_email' => 'email_default',
+    'field_tenant_joining_date' => 'datetime_default',
+    'field_tenant_monthly_rent' => 'number',
+    'field_tenant_security_deposit' => 'number',
+    'field_tenant_status' => 'options_select',
+  ];
+
+  $weight = 0;
+  foreach ($widgets as $field_name => $widget) {
+    $form_display->setComponent($field_name, [
+      'type' => $widget,
+      'weight' => $weight++,
+    ]);
+  }
+
+  $form_display->save();
+
+  // Configure Tenant view display.
+  $view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::create([
+    'targetEntityType' => 'node',
+    'bundle' => 'tenant',
+    'mode' => 'default',
+    'status' => TRUE,
+  ]);
+
+  $formatters = [
+    'field_tenant_hostel' => 'entity_reference_label',
+    'field_tenant_room' => 'string',
+    'field_tenant_phone' => 'telephone_link',
+    'field_tenant_email' => 'email_mailto',
+    'field_tenant_joining_date' => 'datetime_default',
+    'field_tenant_monthly_rent' => 'number_decimal',
+    'field_tenant_security_deposit' => 'number_decimal',
+    'field_tenant_status' => 'list_default',
+  ];
+
+  $weight = 0;
+  foreach ($formatters as $field_name => $formatter) {
+    $view_display->setComponent($field_name, [
+      'type' => $formatter,
+      'label' => 'above',
+      'weight' => $weight++,
+    ]);
+  }
+
+  $view_display->save();
+
+  return 'Created Tenant content type and fields.';
+}
+
+
+/**
+ * Creates the Expense content type and its fields.
+ */
+function hostel_management_update_10005(&$sandbox = NULL) {
+  $entity_type_manager = \Drupal::entityTypeManager();
+
+  // Create Expense content type.
+  if (!$entity_type_manager->getStorage('node_type')->load('expense')) {
+    $type = \Drupal\node\Entity\NodeType::create([
+      'type' => 'expense',
+      'name' => 'Expense',
+      'description' => 'Manage hostel expenses.',
+    ]);
+    $type->save();
+  }
+
+  // Expense field definitions.
+  $fields = [
+
+    'field_expense_hostel' => [
+      'type' => 'entity_reference',
+      'label' => 'Hostel',
+      'required' => TRUE,
+      'settings' => [
+        'target_type' => 'node',
+        'handler' => 'default:node',
+        'handler_settings' => [
+          'target_bundles' => [
+            'hostel' => 'hostel',
+          ],
+        ],
+      ],
+    ],
+
+    'field_expense_category' => [
+      'type' => 'list_string',
+      'label' => 'Expense Category',
+      'required' => TRUE,
+      'settings' => [
+        'allowed_values' => [
+          'rent' => 'Rent',
+          'electricity' => 'Electricity',
+          'water' => 'Water',
+          'food' => 'Food & Groceries',
+          'maintenance' => 'Maintenance',
+          'salary' => 'Salary',
+          'internet' => 'Internet',
+          'cleaning' => 'Cleaning',
+          'repairs' => 'Repairs',
+          'other' => 'Other',
+        ],
+      ],
+    ],
+
+    'field_expense_amount' => [
+      'type' => 'decimal',
+      'label' => 'Amount',
+      'required' => TRUE,
+      'settings' => [
+        'precision' => 12,
+        'scale' => 2,
+        'unsigned' => TRUE,
+      ],
+    ],
+
+    'field_expense_date' => [
+      'type' => 'datetime',
+      'label' => 'Expense Date',
+      'required' => TRUE,
+      'settings' => [
+        'datetime_type' => 'date',
+      ],
+    ],
+
+    'field_expense_payment_mode' => [
+      'type' => 'list_string',
+      'label' => 'Payment Mode',
+      'required' => TRUE,
+      'settings' => [
+        'allowed_values' => [
+          'cash' => 'Cash',
+          'upi' => 'UPI',
+          'bank_transfer' => 'Bank Transfer',
+          'card' => 'Card',
+          'other' => 'Other',
+        ],
+      ],
+    ],
+
+    'field_expense_description' => [
+      'type' => 'string_long',
+      'label' => 'Description',
+      'required' => FALSE,
+      'settings' => [],
+    ],
+
+    'field_expense_receipt' => [
+      'type' => 'file',
+      'label' => 'Receipt',
+      'required' => FALSE,
+      'settings' => [
+        'uri_scheme' => 'public',
+        'target_type' => 'file',
+      ],
+    ],
+
+  ];
+
+  // Create field storage and field instances.
+  foreach ($fields as $field_name => $definition) {
+
+    if (!$entity_type_manager->getStorage('field_storage_config')->load(
+      'node.' . $field_name
+    )) {
+      $storage_settings = $definition['settings'];
+
+      if ($definition['type'] === 'file') {
+        $storage_settings = [
+          'target_type' => 'file',
+        ];
+      }
+
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'type' => $definition['type'],
+        'cardinality' => 1,
+        'settings' => $storage_settings,
+      ])->save();
+    }
+
+    if (!$entity_type_manager->getStorage('field_config')->load(
+      'node.expense.' . $field_name
+    )) {
+      $instance_settings = [];
+
+      if ($field_name === 'field_expense_receipt') {
+        $instance_settings = [
+          'file_directory' => 'expenses',
+          'file_extensions' => 'pdf png jpg jpeg',
+          'max_filesize' => '10 MB',
+          'description_field' => FALSE,
+        ];
+      }
+
+      \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'bundle' => 'expense',
+        'label' => $definition['label'],
+        'required' => $definition['required'],
+        'settings' => $instance_settings,
+      ])->save();
+    }
+  }
+
+  // Configure Expense form display.
+  $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::load(
+    'node.expense.default'
+  );
+
+  if (!$form_display) {
+    $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'expense',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  $form_display->setComponent('title', [
+    'type' => 'string_textfield',
+    'weight' => 0,
+  ]);
+
+  $form_widgets = [
+    'field_expense_hostel' => 'options_select',
+    'field_expense_category' => 'options_select',
+    'field_expense_amount' => 'number',
+    'field_expense_date' => 'datetime_default',
+    'field_expense_payment_mode' => 'options_select',
+    'field_expense_description' => 'string_textarea',
+    'field_expense_receipt' => 'file_generic',
+  ];
+
+  $weight = 1;
+
+  foreach ($form_widgets as $field_name => $widget) {
+    $form_display->setComponent($field_name, [
+      'type' => $widget,
+      'weight' => $weight++,
+    ]);
+  }
+
+  $form_display->save();
+
+  // Configure Expense view display.
+  $view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::load(
+    'node.expense.default'
+  );
+
+  if (!$view_display) {
+    $view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'expense',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  $view_display->setComponent('field_expense_hostel', [
+    'type' => 'entity_reference_label',
+    'label' => 'above',
+    'weight' => 1,
+  ]);
+
+  $view_display->setComponent('field_expense_category', [
+    'type' => 'list_default',
+    'label' => 'above',
+    'weight' => 2,
+  ]);
+
+  $view_display->setComponent('field_expense_amount', [
+    'type' => 'number_decimal',
+    'label' => 'above',
+    'weight' => 3,
+  ]);
+
+  $view_display->setComponent('field_expense_date', [
+    'type' => 'datetime_default',
+    'label' => 'above',
+    'weight' => 4,
+  ]);
+
+  $view_display->setComponent('field_expense_payment_mode', [
+    'type' => 'list_default',
+    'label' => 'above',
+    'weight' => 5,
+  ]);
+
+  $view_display->setComponent('field_expense_description', [
+    'type' => 'basic_string',
+    'label' => 'above',
+    'weight' => 6,
+  ]);
+
+  $view_display->setComponent('field_expense_receipt', [
+    'type' => 'file_default',
+    'label' => 'above',
+    'weight' => 7,
+  ]);
+
+  $view_display->save();
+
+  return 'Created Expense content type, fields and displays.';
+}
+
+
+/**
+ * Creates the Inventory content type and its fields.
+ */
+function hostel_management_update_10006() {
+  $entity_type_manager = \Drupal::entityTypeManager();
+
+  // Create Inventory content type.
+  if (!$entity_type_manager->getStorage('node_type')->load('inventory')) {
+    $type = \Drupal\node\Entity\NodeType::create([
+      'type' => 'inventory',
+      'name' => 'Inventory',
+      'description' => 'Manage hostel inventory items.',
+    ]);
+    $type->save();
+  }
+
+  // Define Inventory fields.
+  $fields = [];
+
+  $fields['field_inventory_hostel'] = [
+    'type' => 'entity_reference',
+    'label' => 'Hostel',
+    'required' => TRUE,
+    'settings' => [
+      'target_type' => 'node',
+      'handler' => 'default:node',
+      'handler_settings' => [
+        'target_bundles' => ['hostel' => 'hostel'],
+      ],
+    ],
+  ];
+
+  $fields['field_inventory_category'] = [
+    'type' => 'list_string',
+    'label' => 'Category',
+    'required' => TRUE,
+    'settings' => [
+      'allowed_values' => [
+        'furniture' => 'Furniture',
+        'electrical' => 'Electrical Appliances',
+        'kitchen' => 'Kitchen Equipment',
+        'cleaning' => 'Cleaning Supplies',
+        'plumbing' => 'Plumbing Supplies',
+        'bedding' => 'Bedding & Linen',
+        'safety' => 'Safety Equipment',
+        'office' => 'Office Supplies',
+        'maintenance' => 'Maintenance Materials',
+        'other' => 'Other',
+      ],
+    ],
+  ];
+
+  $fields['field_inventory_quantity'] = [
+    'type' => 'decimal',
+    'label' => 'Quantity',
+    'required' => TRUE,
+    'settings' => [
+      'precision' => 10,
+      'scale' => 2,
+      'unsigned' => TRUE,
+    ],
+  ];
+
+  $fields['field_inventory_unit'] = [
+    'type' => 'list_string',
+    'label' => 'Unit',
+    'required' => TRUE,
+    'settings' => [
+      'allowed_values' => [
+        'pieces' => 'Pieces',
+        'kg' => 'Kg',
+        'litres' => 'Litres',
+        'packets' => 'Packets',
+        'boxes' => 'Boxes',
+        'sets' => 'Sets',
+        'units' => 'Units',
+      ],
+    ],
+  ];
+
+  $fields['field_inventory_purchase_price'] = [
+    'type' => 'decimal',
+    'label' => 'Purchase Price',
+    'required' => TRUE,
+    'settings' => [
+      'precision' => 12,
+      'scale' => 2,
+      'unsigned' => TRUE,
+    ],
+  ];
+
+  $fields['field_inventory_purchase_date'] = [
+    'type' => 'datetime',
+    'label' => 'Purchase Date',
+    'required' => TRUE,
+    'settings' => [
+      'datetime_type' => 'date',
+    ],
+  ];
+
+  $fields['field_inventory_supplier'] = [
+    'type' => 'string',
+    'label' => 'Supplier Name',
+    'required' => FALSE,
+    'settings' => [
+      'max_length' => 255,
+    ],
+  ];
+
+  $fields['field_inventory_supplier_phone'] = [
+    'type' => 'telephone',
+    'label' => 'Supplier Phone',
+    'required' => FALSE,
+    'settings' => [],
+  ];
+
+  $fields['field_inventory_status'] = [
+    'type' => 'list_string',
+    'label' => 'Stock Status',
+    'required' => TRUE,
+    'settings' => [
+      'allowed_values' => [
+        'available' => 'Available',
+        'low_stock' => 'Low Stock',
+        'out_of_stock' => 'Out of Stock',
+      ],
+    ],
+  ];
+
+  $fields['field_inventory_description'] = [
+    'type' => 'string_long',
+    'label' => 'Description',
+    'required' => FALSE,
+    'settings' => [],
+  ];
+
+  // Create field storage and field configurations.
+  foreach ($fields as $field_name => $definition) {
+    if (!$entity_type_manager->getStorage('field_storage_config')->load('node.' . $field_name)) {
+      $storage = \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'type' => $definition['type'],
+        'settings' => $definition['settings'],
+      ]);
+      $storage->save();
+    }
+
+    if (!$entity_type_manager->getStorage('field_config')->load('node.inventory.' . $field_name)) {
+      $field = \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'bundle' => 'inventory',
+        'label' => $definition['label'],
+        'required' => $definition['required'],
+      ]);
+      $field->save();
+    }
+  }
+
+  // Configure Inventory add/edit form.
+  $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::load('node.inventory.default');
+
+  if (!$form_display) {
+    $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'inventory',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  $widgets = [
+    'field_inventory_hostel' => 'options_select',
+    'field_inventory_category' => 'options_select',
+    'field_inventory_quantity' => 'number',
+    'field_inventory_unit' => 'options_select',
+    'field_inventory_purchase_price' => 'number',
+    'field_inventory_purchase_date' => 'datetime_default',
+    'field_inventory_supplier' => 'string_textfield',
+    'field_inventory_supplier_phone' => 'telephone_default',
+    'field_inventory_status' => 'options_select',
+    'field_inventory_description' => 'string_textarea',
+  ];
+
+  foreach ($widgets as $field_name => $widget) {
+    $form_display->setComponent($field_name, [
+      'type' => $widget,
+      'weight' => 10,
+    ]);
+  }
+
+  $form_display->save();
+
+  // Configure Inventory detail page display.
+  $view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::load('node.inventory.default');
+
+  if (!$view_display) {
+    $view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'inventory',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  $formatters = [
+    'field_inventory_hostel' => 'entity_reference_label',
+    'field_inventory_category' => 'list_default',
+    'field_inventory_quantity' => 'number_decimal',
+    'field_inventory_unit' => 'list_default',
+    'field_inventory_purchase_price' => 'number_decimal',
+    'field_inventory_purchase_date' => 'datetime_default',
+    'field_inventory_supplier' => 'string',
+    'field_inventory_supplier_phone' => 'basic_string',
+    'field_inventory_status' => 'list_default',
+    'field_inventory_description' => 'basic_string',
+  ];
+
+  foreach ($formatters as $field_name => $formatter) {
+    $view_display->setComponent($field_name, [
+      'type' => $formatter,
+      'label' => 'above',
+      'weight' => 10,
+    ]);
+  }
+
+  $view_display->save();
+
+  return 'Created Inventory content type and configured its fields and displays.';
+}
+
+/**
+ * Create the Stock Movement content type and fields.
+ */
+function hostel_management_update_10007() {
+  $node_type = \Drupal\node\Entity\NodeType::load('stock_movement');
+
+  if (!$node_type) {
+    $node_type = \Drupal\node\Entity\NodeType::create([
+      'type' => 'stock_movement',
+      'name' => 'Stock Movement',
+    ]);
+    $node_type->save();
+  }
+
+  $fields = [
+    'field_movement_inventory' => [
+      'type' => 'entity_reference',
+      'settings' => [
+        'target_type' => 'node',
+      ],
+      'label' => 'Inventory Item',
+      'required' => TRUE,
+    ],
+    'field_movement_type' => [
+      'type' => 'list_string',
+      'settings' => [
+        'allowed_values' => [
+          'stock_in' => 'Stock In',
+          'stock_out' => 'Stock Out',
+          'adjustment' => 'Adjustment',
+        ],
+      ],
+      'label' => 'Movement Type',
+      'required' => TRUE,
+    ],
+    'field_movement_quantity' => [
+      'type' => 'decimal',
+      'settings' => [
+        'precision' => 10,
+        'scale' => 2,
+        'unsigned' => TRUE,
+      ],
+      'label' => 'Quantity',
+      'required' => TRUE,
+    ],
+    'field_movement_date' => [
+      'type' => 'datetime',
+      'settings' => [
+        'datetime_type' => 'date',
+      ],
+      'label' => 'Movement Date',
+      'required' => TRUE,
+    ],
+    'field_movement_reason' => [
+      'type' => 'string_long',
+      'label' => 'Reason / Notes',
+      'required' => FALSE,
+    ],
+  ];
+
+  foreach ($fields as $field_name => $definition) {
+    if (!\Drupal::entityTypeManager()
+      ->getStorage('field_storage_config')
+      ->load('node.' . $field_name)) {
+
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'type' => $definition['type'],
+        'settings' => $definition['settings'] ?? [],
+      ])->save();
+    }
+
+    if (!\Drupal\field\Entity\FieldConfig::loadByName(
+      'node',
+      'stock_movement',
+      $field_name
+    )) {
+      $field_config = [
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'bundle' => 'stock_movement',
+        'label' => $definition['label'],
+        'required' => $definition['required'],
+      ];
+
+      if ($field_name === 'field_movement_inventory') {
+        $field_config['settings'] = [
+          'handler' => 'default:node',
+          'handler_settings' => [
+            'target_bundles' => [
+              'inventory' => 'inventory',
+            ],
+          ],
+        ];
+      }
+
+      \Drupal\field\Entity\FieldConfig::create($field_config)->save();
+    }
+  }
+
+  return 'Created the Stock Movement content type and fields.';
+}
+
+/**
+ * Configure Stock Movement form and display.
+ */
+function hostel_management_update_10008() {
+
+  // Configure the Stock Movement form.
+  $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::load(
+    'node.stock_movement.default'
+  );
+
+  if (!$form_display) {
+    $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'stock_movement',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  $widgets = [
+    'field_movement_inventory' => 'options_select',
+    'field_movement_type' => 'options_select',
+    'field_movement_quantity' => 'number',
+    'field_movement_date' => 'datetime_default',
+    'field_movement_reason' => 'string_textarea',
+  ];
+
+  foreach ($widgets as $field => $widget) {
+    $form_display->setComponent($field, [
+      'type' => $widget,
+      'weight' => 10,
+    ]);
+  }
+
+  $form_display->save();
+
+  // Configure the Stock Movement detail page.
+  $view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::load(
+    'node.stock_movement.default'
+  );
+
+  if (!$view_display) {
+    $view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'stock_movement',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  $formatters = [
+    'field_movement_inventory' => 'entity_reference_label',
+    'field_movement_type' => 'list_default',
+    'field_movement_quantity' => 'number_decimal',
+    'field_movement_date' => 'datetime_default',
+    'field_movement_reason' => 'basic_string',
+  ];
+
+  foreach ($formatters as $field => $formatter) {
+    $view_display->setComponent($field, [
+      'type' => $formatter,
+      'label' => 'above',
+      'weight' => 10,
+    ]);
+  }
+
+  $view_display->save();
+
+  return 'Configured Stock Movement form and display.';
+}
+
+/**
+ * Add minimum stock threshold to Inventory.
+ */
+function hostel_management_update_10009() {
+
+  // Create field storage.
+  if (!\Drupal::entityTypeManager()
+    ->getStorage('field_storage_config')
+    ->load('node.field_inventory_minimum_stock')) {
+
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_inventory_minimum_stock',
+      'entity_type' => 'node',
+      'type' => 'decimal',
+      'settings' => [
+        'precision' => 10,
+        'scale' => 2,
+        'unsigned' => TRUE,
+      ],
+    ])->save();
+  }
+
+  // Create field on Inventory content type.
+  if (!\Drupal\field\Entity\FieldConfig::loadByName(
+    'node',
+    'inventory',
+    'field_inventory_minimum_stock'
+  )) {
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_name' => 'field_inventory_minimum_stock',
+      'entity_type' => 'node',
+      'bundle' => 'inventory',
+      'label' => 'Minimum Stock Threshold',
+      'required' => FALSE,
+    ])->save();
+  }
+
+  return 'Added Minimum Stock Threshold field to Inventory.';
+}
+
+/**
+ * Configure Minimum Stock Threshold field display.
+ */
+function hostel_management_update_10010() {
+
+  // Add field to Inventory form display.
+  $form_display = \Drupal::entityTypeManager()
+    ->getStorage('entity_form_display')
+    ->load('node.inventory.default');
+
+  if ($form_display) {
+    $form_display->setComponent('field_inventory_minimum_stock', [
+      'type' => 'number',
+      'weight' => 10,
+    ]);
+    $form_display->save();
+  }
+
+  // Add field to Inventory view display.
+  $view_display = \Drupal::entityTypeManager()
+    ->getStorage('entity_view_display')
+    ->load('node.inventory.default');
+
+  if ($view_display) {
+    $view_display->setComponent('field_inventory_minimum_stock', [
+      'type' => 'number_decimal',
+      'label' => 'above',
+      'weight' => 10,
+    ]);
+    $view_display->save();
+  }
+
+  return 'Configured Minimum Stock Threshold field display.';
+}
+
+/**
+ * Add public Hostel Home Page fields (banner, gallery, facilities, map, support).
+ */
+function hostel_management_update_10011() {
+  if (!\Drupal::moduleHandler()->moduleExists('image')) {
+    \Drupal::service('module_installer')->install(['image']);
+  }
+
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $storage_handler = $entity_type_manager->getStorage('field_storage_config');
+  $config_handler = $entity_type_manager->getStorage('field_config');
+
+  $fields = [
+    'field_hostel_banner_image' => [
+      'label' => 'Banner Image',
+      'type' => 'image',
+      'cardinality' => 1,
+      'storage_settings' => ['target_type' => 'file'],
+      'instance_settings' => [
+        'file_directory' => 'hostels/banners',
+        'file_extensions' => 'png jpg jpeg webp',
+        'max_filesize' => '10 MB',
+        'alt_field' => TRUE,
+        'alt_field_required' => FALSE,
+      ],
+      'widget' => 'image_image',
+      'weight' => 2,
+    ],
+    'field_hostel_subtitle' => [
+      'label' => 'Banner Subtitle',
+      'type' => 'string',
+      'cardinality' => 1,
+      'storage_settings' => ['max_length' => 255],
+      'instance_settings' => [],
+      'widget' => 'string_textfield',
+      'weight' => 3,
+    ],
+    'field_hostel_description' => [
+      'label' => 'Hostel Description',
+      'type' => 'string_long',
+      'cardinality' => 1,
+      'storage_settings' => [],
+      'instance_settings' => [],
+      'widget' => 'string_textarea',
+      'weight' => 4,
+    ],
+    'field_hostel_gallery' => [
+      'label' => 'Rooms & Hostel Gallery',
+      'type' => 'image',
+      'cardinality' => -1,
+      'storage_settings' => ['target_type' => 'file'],
+      'instance_settings' => [
+        'file_directory' => 'hostels/gallery',
+        'file_extensions' => 'png jpg jpeg webp',
+        'max_filesize' => '10 MB',
+        'alt_field' => TRUE,
+        'alt_field_required' => FALSE,
+        'title_field' => TRUE,
+      ],
+      'widget' => 'image_image',
+      'weight' => 5,
+    ],
+    'field_hostel_facility_images' => [
+      'label' => 'Facilities (Image + Title)',
+      'type' => 'image',
+      'cardinality' => -1,
+      'storage_settings' => ['target_type' => 'file'],
+      'instance_settings' => [
+        'file_directory' => 'hostels/facilities',
+        'file_extensions' => 'png jpg jpeg webp',
+        'max_filesize' => '10 MB',
+        'alt_field' => TRUE,
+        'alt_field_required' => FALSE,
+        'title_field' => TRUE,
+      ],
+      'widget' => 'image_image',
+      'weight' => 6,
+    ],
+    'field_hostel_map_query' => [
+      'label' => 'Google Map Location / Coordinates',
+      'type' => 'string',
+      'cardinality' => 1,
+      'storage_settings' => ['max_length' => 255],
+      'instance_settings' => [],
+      'widget' => 'string_textfield',
+      'weight' => 11,
+    ],
+    'field_hostel_support_phone' => [
+      'label' => 'Support / Warden Phone',
+      'type' => 'string',
+      'cardinality' => 1,
+      'storage_settings' => ['max_length' => 30],
+      'instance_settings' => [],
+      'widget' => 'string_textfield',
+      'weight' => 14,
+    ],
+    'field_hostel_support_email' => [
+      'label' => 'Support Email',
+      'type' => 'email',
+      'cardinality' => 1,
+      'storage_settings' => [],
+      'instance_settings' => [],
+      'widget' => 'email_default',
+      'weight' => 15,
+    ],
+    'field_hostel_support_hours' => [
+      'label' => 'Support Hours',
+      'type' => 'string',
+      'cardinality' => 1,
+      'storage_settings' => ['max_length' => 120],
+      'instance_settings' => [],
+      'widget' => 'string_textfield',
+      'weight' => 16,
+    ],
+  ];
+
+  foreach ($fields as $field_name => $def) {
+    if (!$storage_handler->load('node.' . $field_name)) {
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'type' => $def['type'],
+        'cardinality' => $def['cardinality'],
+        'settings' => $def['storage_settings'],
+      ])->save();
+    }
+
+    if (!$config_handler->load('node.hostel.' . $field_name)) {
+      \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'bundle' => 'hostel',
+        'label' => $def['label'],
+        'required' => FALSE,
+        'settings' => $def['instance_settings'],
+      ])->save();
+    }
+  }
+
+  // Update Hostel form display.
+  $form_display = $entity_type_manager
+    ->getStorage('entity_form_display')
+    ->load('node.hostel.default');
+
+  if (!$form_display) {
+    $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'hostel',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+
+  foreach ($fields as $field_name => $def) {
+    $form_display->setComponent($field_name, [
+      'type' => $def['widget'],
+      'weight' => $def['weight'],
+    ]);
+  }
+  $form_display->save();
+
+  return 'Added public Hostel Home Page fields (banner, gallery, facilities, map, support).';
+}
+
+/**
+ * Generate /hostels/<slug> URL aliases for all existing /hostel/{id} pages.
+ */
+function hostel_management_update_10012() {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $nids = $storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('type', 'hostel')
+    ->execute();
+
+  $count = 0;
+  foreach ($storage->loadMultiple($nids) as $hostel) {
+    _hostel_management_sync_hostel_public_alias($hostel);
+    $count++;
+  }
+
+  return "Generated public URL aliases for {$count} hostel(s).";
+}
+
+/**
+ * Create Tenant Rent Payment Logs (tenant_rent) content type and fields.
+ */
+function hostel_management_update_10013() {
+  $entity_type_manager = \Drupal::entityTypeManager();
+
+  if (!$entity_type_manager->getStorage('node_type')->load('tenant_rent')) {
+    \Drupal\node\Entity\NodeType::create([
+      'type' => 'tenant_rent',
+      'name' => 'Tenant Rent Payment',
+      'description' => 'Tracks tenant rental payment logs scoped by hostel and owner.',
+    ])->save();
+  }
+
+  $fields = [
+    'field_rent_hostel' => [
+      'label' => 'Hostel',
+      'type' => 'entity_reference',
+      'required' => TRUE,
+      'storage_settings' => ['target_type' => 'node'],
+      'instance_settings' => [
+        'handler' => 'default:node',
+        'handler_settings' => [
+          'target_bundles' => ['hostel' => 'hostel'],
+        ],
+      ],
+      'widget' => 'options_select',
+      'formatter' => 'entity_reference_label',
+      'weight' => 1,
+    ],
+    'field_rent_tenant' => [
+      'label' => 'Tenant',
+      'type' => 'entity_reference',
+      'required' => TRUE,
+      'storage_settings' => ['target_type' => 'node'],
+      'instance_settings' => [
+        'handler' => 'default:node',
+        'handler_settings' => [
+          'target_bundles' => ['tenant' => 'tenant'],
+        ],
+      ],
+      'widget' => 'options_select',
+      'formatter' => 'entity_reference_label',
+      'weight' => 2,
+    ],
+    'field_rent_amount' => [
+      'label' => 'Rent Amount',
+      'type' => 'decimal',
+      'required' => TRUE,
+      'storage_settings' => [
+        'precision' => 12,
+        'scale' => 2,
+        'unsigned' => TRUE,
+      ],
+      'instance_settings' => [],
+      'widget' => 'number',
+      'formatter' => 'number_decimal',
+      'weight' => 3,
+    ],
+    'field_rent_period_start' => [
+      'label' => 'Period Start Date',
+      'type' => 'datetime',
+      'required' => TRUE,
+      'storage_settings' => ['datetime_type' => 'date'],
+      'instance_settings' => [],
+      'widget' => 'datetime_default',
+      'formatter' => 'datetime_default',
+      'weight' => 4,
+    ],
+    'field_rent_period_end' => [
+      'label' => 'Period End Date',
+      'type' => 'datetime',
+      'required' => TRUE,
+      'storage_settings' => ['datetime_type' => 'date'],
+      'instance_settings' => [],
+      'widget' => 'datetime_default',
+      'formatter' => 'datetime_default',
+      'weight' => 5,
+    ],
+    'field_rent_payment_type' => [
+      'label' => 'Payment Type',
+      'type' => 'list_string',
+      'required' => TRUE,
+      'storage_settings' => [
+        'allowed_values' => [
+          'cash' => 'Cash',
+          'upi' => 'UPI',
+          'bank_transfer' => 'Bank Transfer',
+          'card' => 'Card',
+          'cheque' => 'Cheque',
+          'other' => 'Other',
+        ],
+      ],
+      'instance_settings' => [],
+      'widget' => 'options_select',
+      'formatter' => 'list_default',
+      'weight' => 6,
+    ],
+    'field_rent_received_on' => [
+      'label' => 'Received On',
+      'type' => 'datetime',
+      'required' => TRUE,
+      'storage_settings' => ['datetime_type' => 'date'],
+      'instance_settings' => [],
+      'widget' => 'datetime_default',
+      'formatter' => 'datetime_default',
+      'weight' => 7,
+    ],
+    'field_rent_status' => [
+      'label' => 'Payment Status',
+      'type' => 'list_string',
+      'required' => TRUE,
+      'storage_settings' => [
+        'allowed_values' => [
+          'paid' => 'Paid',
+          'partial' => 'Partial',
+          'pending' => 'Pending',
+        ],
+      ],
+      'instance_settings' => [],
+      'widget' => 'options_select',
+      'formatter' => 'list_default',
+      'weight' => 8,
+    ],
+    'field_rent_reference' => [
+      'label' => 'Transaction / Receipt Reference',
+      'type' => 'string',
+      'required' => FALSE,
+      'storage_settings' => ['max_length' => 120],
+      'instance_settings' => [],
+      'widget' => 'string_textfield',
+      'formatter' => 'string',
+      'weight' => 9,
+    ],
+    'field_rent_notes' => [
+      'label' => 'Notes',
+      'type' => 'string_long',
+      'required' => FALSE,
+      'storage_settings' => [],
+      'instance_settings' => [],
+      'widget' => 'string_textarea',
+      'formatter' => 'basic_string',
+      'weight' => 10,
+    ],
+  ];
+
+  $storage_handler = $entity_type_manager->getStorage('field_storage_config');
+  $config_handler = $entity_type_manager->getStorage('field_config');
+
+  foreach ($fields as $field_name => $def) {
+    if (!$storage_handler->load('node.' . $field_name)) {
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'type' => $def['type'],
+        'cardinality' => 1,
+        'settings' => $def['storage_settings'],
+      ])->save();
+    }
+
+    if (!$config_handler->load('node.tenant_rent.' . $field_name)) {
+      \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'node',
+        'bundle' => 'tenant_rent',
+        'label' => $def['label'],
+        'required' => $def['required'],
+        'settings' => $def['instance_settings'],
+      ])->save();
+    }
+  }
+
+  // Configure form display.
+  $form_display = $entity_type_manager->getStorage('entity_form_display')->load('node.tenant_rent.default');
+  if (!$form_display) {
+    $form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'tenant_rent',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  $form_display->setComponent('title', ['type' => 'string_textfield', 'weight' => 0]);
+  foreach ($fields as $field_name => $def) {
+    $form_display->setComponent($field_name, [
+      'type' => $def['widget'],
+      'weight' => $def['weight'],
+    ]);
+  }
+  $form_display->save();
+
+  // Configure view display.
+  $view_display = $entity_type_manager->getStorage('entity_view_display')->load('node.tenant_rent.default');
+  if (!$view_display) {
+    $view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::create([
+      'targetEntityType' => 'node',
+      'bundle' => 'tenant_rent',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  foreach ($fields as $field_name => $def) {
+    $view_display->setComponent($field_name, [
+      'type' => $def['formatter'],
+      'label' => 'above',
+      'weight' => $def['weight'],
+    ]);
+  }
+  $view_display->save();
+
+  // Grant Owner role permissions for tenant_rent (strictly scoped by hook_node_access).
+  $owner_role = \Drupal\user\Entity\Role::load('owner');
+  if ($owner_role) {
+    $owner_role->grantPermission('create tenant_rent content');
+    $owner_role->grantPermission('edit own tenant_rent content');
+    $owner_role->grantPermission('edit any tenant_rent content');
+    $owner_role->grantPermission('delete own tenant_rent content');
+    $owner_role->grantPermission('delete any tenant_rent content');
+    $owner_role->save();
+  }
+
+  return 'Created Tenant Rent Payment (tenant_rent) content type, fields, displays, and owner permissions.';
+}
+
+/**
+ * Add Exit Date, Address, Photo, and Address Proofs to Tenant and Staff.
+ */
+function hostel_management_update_10014() {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $storage_handler = $entity_type_manager->getStorage('field_storage_config');
+  $config_handler = $entity_type_manager->getStorage('field_config');
+
+  // 1. Create the Address Proof paragraph type if it does not exist.
+  $paragraph_type_storage = $entity_type_manager->getStorage('paragraphs_type');
+  if (!$paragraph_type_storage->load('address_proof')) {
+    $paragraph_type_storage->create([
+      'id' => 'address_proof',
+      'label' => 'Address Proof',
+      'description' => 'Address or identity proof with Proof Title and Proof File.',
+    ])->save();
+  }
+
+  $paragraph_fields = [
+    'field_proof_title' => [
+      'label' => 'Proof Title',
+      'type' => 'string',
+      'storage_settings' => ['max_length' => 255],
+      'instance_settings' => [],
+      'required' => TRUE,
+      'widget' => 'string_textfield',
+      'formatter' => 'string',
+      'weight' => 0,
+    ],
+    'field_proof_file' => [
+      'label' => 'Proof File',
+      'type' => 'file',
+      'storage_settings' => [
+        'target_type' => 'file',
+        'uri_scheme' => 'private',
+      ],
+      'instance_settings' => [
+        'file_directory' => 'address-proofs',
+        'file_extensions' => 'pdf png jpg jpeg webp',
+        'max_filesize' => '5 MB',
+        'description_field' => FALSE,
+      ],
+      'required' => TRUE,
+      'widget' => 'file_generic',
+      'formatter' => 'file_default',
+      'weight' => 1,
+    ],
+  ];
+
+  foreach ($paragraph_fields as $field_name => $def) {
+    if (!$storage_handler->load('paragraph.' . $field_name)) {
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'paragraph',
+        'type' => $def['type'],
+        'cardinality' => 1,
+        'settings' => $def['storage_settings'],
+      ])->save();
+    }
+
+    if (!$config_handler->load('paragraph.address_proof.' . $field_name)) {
+      \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'paragraph',
+        'bundle' => 'address_proof',
+        'label' => $def['label'],
+        'required' => $def['required'],
+        'settings' => $def['instance_settings'],
+      ])->save();
+    }
+  }
+
+  $p_form_display = $entity_type_manager->getStorage('entity_form_display')->load('paragraph.address_proof.default');
+  if (!$p_form_display) {
+    $p_form_display = \Drupal\Core\Entity\Entity\EntityFormDisplay::create([
+      'targetEntityType' => 'paragraph',
+      'bundle' => 'address_proof',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  foreach ($paragraph_fields as $field_name => $def) {
+    $p_form_display->setComponent($field_name, [
+      'type' => $def['widget'],
+      'weight' => $def['weight'],
+    ]);
+  }
+  $p_form_display->save();
+
+  $p_view_display = $entity_type_manager->getStorage('entity_view_display')->load('paragraph.address_proof.default');
+  if (!$p_view_display) {
+    $p_view_display = \Drupal\Core\Entity\Entity\EntityViewDisplay::create([
+      'targetEntityType' => 'paragraph',
+      'bundle' => 'address_proof',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  foreach ($paragraph_fields as $field_name => $def) {
+    $p_view_display->setComponent($field_name, [
+      'type' => $def['formatter'],
+      'label' => 'inline',
+      'weight' => $def['weight'],
+    ]);
+  }
+  $p_view_display->save();
+
+  // 2. Add Exit Date, Address, Photo, and Address Proofs to Tenant and Staff.
+  foreach (['tenant', 'staff'] as $bundle) {
+    $prefix = $bundle === 'tenant' ? 'field_tenant_' : 'field_staff_';
+    $photo_dir = $bundle === 'tenant' ? 'tenants/photos' : 'staff/photos';
+
+    $node_fields = [
+      $prefix . 'exit_date' => [
+        'label' => 'Exit Date',
+        'type' => 'datetime',
+        'cardinality' => 1,
+        'storage_settings' => ['datetime_type' => 'date'],
+        'instance_settings' => [],
+        'widget' => 'datetime_default',
+        'widget_settings' => [],
+        'formatter' => 'datetime_default',
+        'weight' => 20,
+      ],
+      $prefix . 'address' => [
+        'label' => 'Address',
+        'type' => 'string_long',
+        'cardinality' => 1,
+        'storage_settings' => [],
+        'instance_settings' => [],
+        'widget' => 'string_textarea',
+        'widget_settings' => ['rows' => 3],
+        'formatter' => 'basic_string',
+        'weight' => 21,
+      ],
+      $prefix . 'photo' => [
+        'label' => 'Photo',
+        'type' => 'image',
+        'cardinality' => 1,
+        'storage_settings' => [
+          'target_type' => 'file',
+          'uri_scheme' => 'private',
+        ],
+        'instance_settings' => [
+          'file_directory' => $photo_dir,
+          'file_extensions' => 'png jpg jpeg webp',
+          'max_filesize' => '5 MB',
+          'alt_field' => FALSE,
+          'alt_field_required' => FALSE,
+          'title_field' => FALSE,
+          'title_field_required' => FALSE,
+        ],
+        'widget' => 'image_image',
+        'widget_settings' => [],
+        'formatter' => 'image',
+        'weight' => 22,
+      ],
+      $prefix . 'address_proofs' => [
+        'label' => 'Address Proofs',
+        'type' => 'entity_reference_revisions',
+        'cardinality' => -1,
+        'storage_settings' => ['target_type' => 'paragraph'],
+        'instance_settings' => [
+          'handler' => 'default:paragraph',
+          'handler_settings' => [
+            'target_bundles' => ['address_proof' => 'address_proof'],
+            'negate' => 0,
+          ],
+        ],
+        'widget' => 'paragraphs',
+        'widget_settings' => [
+          'title' => 'Address Proof',
+          'title_plural' => 'Address Proofs',
+          'edit_mode' => 'open',
+          'add_mode' => 'button',
+          'form_display_mode' => 'default',
+          'default_paragraph_type' => 'address_proof',
+        ],
+        'formatter' => 'entity_reference_revisions_entity_view',
+        'weight' => 23,
+      ],
+    ];
+
+    foreach ($node_fields as $field_name => $def) {
+      if (!$storage_handler->load('node.' . $field_name)) {
+        \Drupal\field\Entity\FieldStorageConfig::create([
+          'field_name' => $field_name,
+          'entity_type' => 'node',
+          'type' => $def['type'],
+          'cardinality' => $def['cardinality'],
+          'settings' => $def['storage_settings'],
+        ])->save();
+      }
+
+      if (!$config_handler->load('node.' . $bundle . '.' . $field_name)) {
+        \Drupal\field\Entity\FieldConfig::create([
+          'field_name' => $field_name,
+          'entity_type' => 'node',
+          'bundle' => $bundle,
+          'label' => $def['label'],
+          'required' => FALSE,
+          'settings' => $def['instance_settings'],
+        ])->save();
+      }
+    }
+
+    $form_display = $entity_type_manager->getStorage('entity_form_display')->load('node.' . $bundle . '.default');
+    if ($form_display) {
+      foreach ($node_fields as $field_name => $def) {
+        $form_display->setComponent($field_name, [
+          'type' => $def['widget'],
+          'weight' => $def['weight'],
+          'settings' => $def['widget_settings'],
+        ]);
+      }
+      $form_display->save();
+    }
+
+    $view_display = $entity_type_manager->getStorage('entity_view_display')->load('node.' . $bundle . '.default');
+    if ($view_display) {
+      foreach ($node_fields as $field_name => $def) {
+        $view_display->setComponent($field_name, [
+          'type' => $def['formatter'],
+          'label' => 'above',
+          'weight' => $def['weight'],
+        ]);
+      }
+      $view_display->save();
+    }
+  }
+
+  return 'Added Exit Date, Address, Photo, and Address Proofs fields to Tenant and Staff.';
+}
+
+/**
+ * Switch Tenant/Staff Photo and Address Proof File fields to private storage.
+ */
+function hostel_management_update_10015() {
+  $storage_handler = \Drupal::entityTypeManager()->getStorage('field_storage_config');
+  $targets = [
+    'paragraph.field_proof_file',
+    'node.field_tenant_photo',
+    'node.field_staff_photo',
+  ];
+
+  foreach ($targets as $id) {
+    $storage = $storage_handler->load($id);
+    if ($storage && $storage->getSetting('uri_scheme') !== 'private') {
+      $storage->setSetting('uri_scheme', 'private');
+      $storage->save();
+    }
+  }
+
+  return 'Updated Tenant/Staff Photo and Address Proof File fields to use private:// storage.';
+}
+
+/**
+ * Reorder form fields across all Hostel Management content types for UX flow.
+ */
+function hostel_management_update_10016() {
+  $order_by_bundle = [
+    'tenant' => [
+      'title' => 0,
+      'field_tenant_photo' => 1,
+      'field_tenant_hostel' => 2,
+      'field_tenant_room' => 3,
+      'field_tenant_phone' => 4,
+      'field_tenant_email' => 5,
+      'field_tenant_address' => 6,
+      'field_tenant_joining_date' => 7,
+      'field_tenant_monthly_rent' => 8,
+      'field_tenant_security_deposit' => 9,
+      'field_tenant_status' => 10,
+      'field_tenant_exit_date' => 11,
+      'field_tenant_address_proofs' => 12,
+    ],
+    'staff' => [
+      'title' => 0,
+      'field_staff_photo' => 1,
+      'field_staff_hostel' => 2,
+      'field_staff_designation' => 3,
+      'field_staff_phone' => 4,
+      'field_staff_email' => 5,
+      'field_staff_address' => 6,
+      'field_staff_joining_date' => 7,
+      'field_staff_salary' => 8,
+      'field_staff_status' => 9,
+      'field_staff_exit_date' => 10,
+      'field_staff_address_proofs' => 11,
+    ],
+    'tenant_rent' => [
+      'title' => 0,
+      'field_rent_hostel' => 1,
+      'field_rent_tenant' => 2,
+      'field_rent_period_start' => 3,
+      'field_rent_period_end' => 4,
+      'field_rent_amount' => 5,
+      'field_rent_payment_type' => 6,
+      'field_rent_status' => 7,
+      'field_rent_received_on' => 8,
+      'field_rent_reference' => 9,
+      'field_rent_notes' => 10,
+    ],
+    'expense' => [
+      'field_expense_hostel' => 0,
+      'title' => 1,
+      'field_expense_category' => 2,
+      'field_expense_amount' => 3,
+      'field_expense_date' => 4,
+      'field_expense_payment_mode' => 5,
+      'field_expense_description' => 6,
+      'field_expense_receipt' => 7,
+    ],
+    'inventory' => [
+      'field_inventory_hostel' => 0,
+      'title' => 1,
+      'field_inventory_category' => 2,
+      'field_inventory_quantity' => 3,
+      'field_inventory_minimum_stock' => 4,
+      'field_inventory_unit' => 5,
+      'field_inventory_status' => 6,
+      'field_inventory_purchase_price' => 7,
+      'field_inventory_purchase_date' => 8,
+      'field_inventory_supplier' => 9,
+      'field_inventory_supplier_phone' => 10,
+      'field_inventory_description' => 11,
+    ],
+    'stock_movement' => [
+      'field_movement_inventory' => 0,
+      'field_movement_type' => 1,
+      'field_movement_quantity' => 2,
+      'field_movement_date' => 3,
+      'title' => 4,
+      'field_movement_reason' => 5,
+    ],
+    'hostel' => [
+      'title' => 0,
+      'field_hostel_subtitle' => 1,
+      'field_hostel_status' => 2,
+      'field_hostel_owner' => 3,
+      'field_hostel_phone' => 4,
+      'field_hostel_email' => 5,
+      'field_hostel_address' => 6,
+      'field_hostel_map_query' => 7,
+      'field_hostel_description' => 8,
+      'field_hostel_banner_image' => 9,
+      'field_hostel_gallery' => 10,
+      'field_hostel_facility_images' => 11,
+      'field_hostel_support_phone' => 12,
+      'field_hostel_support_email' => 13,
+      'field_hostel_support_hours' => 14,
+    ],
+  ];
+
+  $form_display_storage = \Drupal::entityTypeManager()->getStorage('entity_form_display');
+  foreach ($order_by_bundle as $bundle => $weights) {
+    $form_display = $form_display_storage->load('node.' . $bundle . '.default');
+    if (!$form_display) {
+      continue;
+    }
+
+    foreach ($weights as $field_name => $weight) {
+      $component = $form_display->getComponent($field_name);
+      if ($component !== NULL) {
+        $component['weight'] = $weight;
+        $form_display->setComponent($field_name, $component);
+      }
+    }
+    $form_display->save();
+  }
+
+  return 'Reordered form fields across all Hostel Management content types.';
+}

@@ -1,0 +1,365 @@
+.tenant-rent-management {
+  color: #172b4d;
+}
+
+.tenant-rent-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.tenant-rent-page-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.tenant-rent-add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff !important;
+  text-decoration: none !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tenant-rent-add-button:hover {
+  background: #1d4ed8;
+}
+
+.tenant-rent-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.tenant-rent-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.tenant-rent-summary-card .summary-label {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.tenant-rent-summary-card strong {
+  color: #0f172a;
+  font-size: 28px;
+}
+
+.rent-collected-amount {
+  color: #15803d !important;
+}
+
+.tenant-rent-summary-card .summary-description {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.tenant-rent-table-section {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.tenant-rent-filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.tenant-rent-filter-form input,
+.tenant-rent-filter-form select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #d7dee8;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.tenant-rent-filter-form input {
+  flex: 1 1 200px;
+}
+
+.tenant-rent-filter-form select {
+  flex: 1 1 150px;
+}
+
+.tenant-rent-filter-form button {
+  min-height: 42px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tenant-rent-filter-form a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.tenant-rent-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tenant-rent-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+}
+
+.tenant-rent-table th,
+.tenant-rent-table td {
+  padding: 14px 14px;
+  border-bottom: 1px solid #edf0f4;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.tenant-rent-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.rent-amount {
+  font-weight: 700;
+  color: #15803d;
+}
+
+.rent-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rent-status--paid {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.rent-status--partial {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.rent-status--pending {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.rent-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.rent-actions a {
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.rent-actions a:hover {
+  text-decoration: underline;
+}
+
+.rent-delete-link {
+  color: #dc2626 !important;
+}
+
+.tenant-rent-empty-state {
+  text-align: center;
+  padding: 48px 20px;
+}
+
+.tenant-rent-empty-state p {
+  color: #64748b;
+  margin-bottom: 18px;
+}
+
+.rent-tenant-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #4f46e5;
+  border-radius: 10px;
+}
+
+.rent-banner-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+.rent-tenant-banner strong {
+  font-size: 15px;
+  color: #0f172a;
+}
+
+/* Modal Receipt Card View */
+.nf-rent-receipt-card {
+  color: #0f172a;
+}
+
+.nf-receipt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.nf-receipt-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #4f46e5;
+  margin-bottom: 4px;
+}
+
+.nf-receipt-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.nf-receipt-amount-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 100%);
+  border: 1px solid #dbeafe;
+}
+
+.nf-receipt-amount-box span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.nf-receipt-amount-box strong {
+  font-size: 26px;
+  font-weight: 800;
+  color: #15803d;
+}
+
+.nf-receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.nf-receipt-item {
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.nf-receipt-item span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.nf-receipt-item strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.nf-receipt-notes {
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.nf-receipt-notes span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.nf-receipt-notes p {
+  margin: 0;
+  font-size: 14px;
+  color: #334155;
+}
+
+.nf-receipt-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.nf-receipt-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background: #4f46e5;
+  color: #ffffff !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.nf-receipt-edit-btn:hover {
+  background: #4338ca;
+}
+
+@media (max-width: 560px) {
+  .nf-receipt-grid {
+    grid-template-columns: 1fr;
+  }
+}

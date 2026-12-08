@@ -1,0 +1,398 @@
+/**
+ * @file
+ * Responsive styles for the Public Hostel Home Page (/hostel/{node}).
+ */
+
+body.nestflow-hostel-public-page .block-page-title-block,
+body.nestflow-hostel-public-page h1.page-title,
+body.nestflow-hostel-public-page .breadcrumb,
+body.nestflow-hostel-public-page .region-breadcrumb {
+  display: none !important;
+}
+
+body.nestflow-hostel-public-page main[role="main"] > .container,
+body.nestflow-hostel-public-page main[role="main"] > .container-fluid {
+  max-width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.nf-hostel-public {
+  width: 100%;
+  color: #0f172a;
+}
+
+.nf-hp-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* 1. Banner */
+.nf-hp-banner {
+  position: relative;
+  min-height: 440px;
+  display: flex;
+  align-items: center;
+  background-color: #0f172a;
+  background-size: cover;
+  background-position: center;
+  padding: 64px 0;
+  overflow: hidden;
+}
+
+.nf-hp-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(15, 23, 42, 0.92) 0%,
+    rgba(15, 23, 42, 0.78) 54%,
+    rgba(15, 23, 42, 0.38) 100%
+  );
+  z-index: 1;
+}
+
+.nf-hp-banner__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.nf-hp-banner__content {
+  max-width: 650px;
+  color: #ffffff;
+}
+
+.nf-hp-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.nf-hp-banner__content h1 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #ffffff;
+}
+
+.nf-hp-subtitle {
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #93c5fd;
+}
+
+.nf-hp-desc {
+  margin: 0 0 26px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #e2e8f0;
+}
+
+.nf-hp-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nf-hp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.nf-hp-btn--primary {
+  background: #4f46e5;
+  color: #ffffff !important;
+}
+
+.nf-hp-btn--primary:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+.nf-hp-btn--ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.nf-hp-btn--edit {
+  background: #0ea5e9;
+  color: #ffffff !important;
+}
+
+/* Sections */
+.nf-hp-section {
+  padding: 60px 0;
+  background: #ffffff;
+}
+
+.nf-hp-section--tinted {
+  background: #f8fafc;
+}
+
+.nf-hp-section-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 38px;
+}
+
+.nf-hp-section-head h2 {
+  margin: 0 0 10px;
+  font-size: 30px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.nf-hp-section-head p {
+  margin: 0;
+  font-size: 15.5px;
+  color: #64748b;
+}
+
+.nf-hp-empty {
+  padding: 28px;
+  text-align: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+/* 2. Gallery */
+.nf-hp-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.nf-hp-gallery-item {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.nf-hp-gallery-item img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.nf-hp-gallery-item:hover img {
+  transform: scale(1.03);
+}
+
+.nf-hp-gallery-item figcaption {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* 3. Facilities */
+.nf-hp-facilities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.nf-hp-facility-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.nf-hp-facility-img img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
+
+.nf-hp-facility-body {
+  padding: 18px 20px;
+}
+
+.nf-hp-facility-body h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.nf-hp-facility-body p {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.55;
+}
+
+/* 4. Location + Google Map */
+.nf-hp-location-card {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 28px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+  align-items: center;
+}
+
+.nf-hp-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #4f46e5;
+  margin-bottom: 8px;
+}
+
+.nf-hp-location-info h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.nf-hp-address {
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #475569;
+}
+
+.nf-hp-map-wrap {
+  width: 100%;
+  height: 320px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+}
+
+.nf-hp-map-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* 5. Contact & Support */
+.nf-hp-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.nf-hp-contact-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.nf-hp-contact-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #eef2ff;
+  color: #4f46e5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.nf-hp-contact-icon--sky {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.nf-hp-contact-card h3 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.nf-hp-contact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nf-hp-contact-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 14px;
+}
+
+.nf-hp-contact-list li:last-child {
+  border-bottom: 0;
+}
+
+.nf-hp-contact-list span {
+  color: #64748b;
+}
+
+.nf-hp-contact-list a {
+  font-weight: 700;
+  color: #4f46e5;
+  text-decoration: none;
+}
+
+@media (max-width: 991.98px) {
+  .nf-hp-gallery-grid,
+  .nf-hp-facilities-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nf-hp-location-card,
+  .nf-hp-contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .nf-hp-banner {
+    min-height: 360px;
+    padding: 48px 0;
+  }
+
+  .nf-hp-section {
+    padding: 44px 0;
+  }
+
+  .nf-hp-gallery-grid,
+  .nf-hp-facilities-grid {
+    grid-template-columns: 1fr;
+  }
+}

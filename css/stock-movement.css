@@ -1,0 +1,119 @@
+.stock-movement-management {
+    margin: 24px 0;
+}
+
+.stock-movement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.stock-movement-header h1 {
+    margin-bottom: 6px;
+}
+
+.stock-movement-header p {
+    color: #64748b;
+}
+
+.stock-movement-add-button {
+    display: inline-block;
+    padding: 11px 18px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.stock-movement-add-button:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.stock-movement-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.movement-summary-card {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.movement-summary-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.movement-summary-label {
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.stock-movement-table-wrapper {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.stock-movement-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.stock-movement-table th,
+.stock-movement-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.stock-movement-table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #334155;
+}
+
+.movement-type {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.movement-type--stock_in {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.movement-type--stock_out {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.movement-type--adjustment {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+@media (max-width: 768px) {
+    .stock-movement-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .stock-movement-summary {
+        grid-template-columns: 1fr;
+    }
+}

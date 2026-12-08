@@ -1,0 +1,7 @@
+access hostel owner dashboard:
+  title: 'Access hostel owner dashboard'
+  description: 'Access the hostel owner dashboard.'
+
+manage own hostel records:
+  title: 'Manage own hostel records'
+  description: 'Manage records belonging to assigned hostels.'

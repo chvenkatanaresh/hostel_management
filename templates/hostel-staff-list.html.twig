@@ -1,0 +1,117 @@
+{% import '@hostel_management/_action-icons.html.twig' as icons %}
+<div class="staff-management">
+
+  <div class="staff-page-header">
+    <div>
+      <p>Manage your hostel staff members, salaries, and active roles.</p>
+    </div>
+
+    <a href="{{ add_staff_url }}" class="staff-add-button use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>
+      <span>+</span> Add Staff
+    </a>
+  </div>
+
+  <div class="staff-summary">
+    <div class="staff-summary-card">
+      <span class="summary-label">Total Staff</span>
+      <strong>{{ total_staff }}</strong>
+      <span class="summary-description">Registered staff members</span>
+    </div>
+
+    <div class="staff-summary-card">
+      <span class="summary-label">Active Staff</span>
+      <strong>{{ active_staff }}</strong>
+      <span class="summary-description">Currently working</span>
+    </div>
+
+    <div class="staff-summary-card">
+      <span class="summary-label">Inactive Staff</span>
+      <strong>{{ inactive_staff }}</strong>
+      <span class="summary-description">Not currently active</span>
+    </div>
+  </div>
+
+  <div class="staff-table-section">
+    <form method="get" action="{{ path('hostel_management.staff_list') }}" class="hm-filter-form">
+      <input type="search" name="search" value="{{ search }}" placeholder="Search staff name">
+
+      {% if hostels|length > 1 %}
+        <select name="hostel">
+          <option value="all" {% if selected_hostel == 'all' %}selected{% endif %}>All Hostels</option>
+          {% for h in hostels %}
+            <option value="{{ h.id }}" {% if selected_hostel == h.id %}selected{% endif %}>{{ h.label }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+
+      <select name="status">
+        <option value="">All Statuses</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+
+      <button type="submit">Search</button>
+      <a href="{{ path('hostel_management.staff_list') }}">Reset</a>
+    </form>
+
+    <div class="staff-table-header">
+      <div>
+        <h2>All Staff Members</h2>
+        <p>Staff assigned to your hostels</p>
+      </div>
+    </div>
+
+    {% if grouped_staff %}
+      {% for group in grouped_staff %}
+        <div class="hm-hostel-group">
+          <div class="hm-hostel-group-header">
+            <h3>{{ group.hostel_name }}</h3>
+            <span class="hm-hostel-count">{{ group.items|length }} staff</span>
+          </div>
+
+          <div class="staff-table-wrapper">
+            <table class="staff-table">
+              <thead>
+                <tr>
+                  <th>Staff Member</th>
+                  <th>Designation</th>
+                  <th>Phone</th>
+                  <th>Monthly Salary</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for staff in group.items %}
+                  <tr>
+                    <td><div class="staff-name">{{ staff.name }}</div></td>
+                    <td>{{ staff.designation }}</td>
+                    <td>{{ staff.phone }}</td>
+                    <td class="staff-salary">{{ staff.salary }}</td>
+                    <td>
+                      <span class="staff-status {{ staff.status_class }}">{{ staff.status }}</span>
+                    </td>
+                    <td class="staff-actions hm-actions-cell">
+                      {{ icons.icon_link(staff.view_url, 'View Staff', 'view', 760) }}
+                      {{ icons.icon_link(staff.edit_url, 'Edit Staff', 'edit', 680) }}
+                      {{ icons.icon_link(staff.delete_url, 'Delete Staff', 'delete', 520) }}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="staff-empty-state">
+        <h3>No Staff Members Found</h3>
+        <p>You haven't added any staff members matching this filter yet.</p>
+        <a href="{{ add_staff_url }}" class="staff-add-button use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>
+          + Add Your First Staff Member
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+</div>

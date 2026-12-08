@@ -1,0 +1,200 @@
+<div class="nf-hostel-public">
+
+  {# 1. Banner Section with Title, Subtitle, Description #}
+  <section class="nf-hp-banner" style="background-image: url('{{ banner_url }}');">
+    <div class="nf-hp-banner__overlay"></div>
+    <div class="nf-hp-container nf-hp-banner__inner">
+      <div class="nf-hp-banner__content">
+        <span class="nf-hp-badge">Verified Hostel Property</span>
+        <h1>{{ title }}</h1>
+        {% if subtitle %}
+          <p class="nf-hp-subtitle">{{ subtitle }}</p>
+        {% endif %}
+        {% if description %}
+          <p class="nf-hp-desc">{{ description|nl2br }}</p>
+        {% endif %}
+
+        <div class="nf-hp-banner__actions">
+          <a href="#gallery" class="nf-hp-btn nf-hp-btn--primary">View Gallery</a>
+          <a href="#contact" class="nf-hp-btn nf-hp-btn--ghost">Contact &amp; Location</a>
+          {% if can_edit and edit_url %}
+            <a href="{{ edit_url }}" class="nf-hp-btn nf-hp-btn--edit use-ajax" data-dialog-type="modal" data-dialog-options='{"width":780}'>Edit Hostel Details</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# 2. Gallery Section (Rooms, Hostel Images) #}
+  {% if gallery is not empty or can_edit %}
+    <section id="gallery" class="nf-hp-section">
+      <div class="nf-hp-container">
+        <div class="nf-hp-section-head">
+          <h2>Rooms &amp; Hostel Gallery</h2>
+          <p>Take a look inside our rooms, common lounges, and living spaces.</p>
+        </div>
+
+        {% if gallery is not empty %}
+          <div class="nf-hp-gallery-grid">
+            {% for photo in gallery %}
+              <figure class="nf-hp-gallery-item">
+                <img src="{{ photo.url }}" alt="{{ photo.alt }}" loading="lazy">
+                {% if photo.caption %}
+                  <figcaption>{{ photo.caption }}</figcaption>
+                {% endif %}
+              </figure>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="nf-hp-empty">
+            No gallery photos added yet. <a href="{{ edit_url }}" class="use-ajax" data-dialog-type="modal" data-dialog-options='{"width":780}'>Upload room &amp; hostel images</a> to showcase your property.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# 3. Facilities with Images #}
+  {% if facilities is not empty or can_edit %}
+    <section id="facilities" class="nf-hp-section nf-hp-section--tinted">
+      <div class="nf-hp-container">
+        <div class="nf-hp-section-head">
+          <h2>Facilities &amp; Amenities</h2>
+          <p>Everything designed for a comfortable, safe, and convenient stay.</p>
+        </div>
+
+        {% if facilities is not empty %}
+          <div class="nf-hp-facilities-grid">
+            {% for facility in facilities %}
+              <article class="nf-hp-facility-card">
+                <div class="nf-hp-facility-img">
+                  <img src="{{ facility.url }}" alt="{{ facility.title }}" loading="lazy">
+                </div>
+                <div class="nf-hp-facility-body">
+                  <h3>{{ facility.title }}</h3>
+                  {% if facility.description %}
+                    <p>{{ facility.description }}</p>
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="nf-hp-empty">
+            No facilities added yet. <a href="{{ edit_url }}" class="use-ajax" data-dialog-type="modal" data-dialog-options='{"width":780}'>Upload facility images with titles</a> to highlight your amenities.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# 4. Address & Location with Google Map #}
+  {% if address or map_embed_url %}
+    <section id="location" class="nf-hp-section">
+      <div class="nf-hp-container">
+        <div class="nf-hp-section-head">
+          <h2>Address &amp; Location</h2>
+          <p>Find us easily on the map and plan your visit.</p>
+        </div>
+
+        <div class="nf-hp-location-card">
+          <div class="nf-hp-location-info">
+            <span class="nf-hp-label">Hostel Address</span>
+            <h3>{{ title }}</h3>
+            {% if address %}
+              <p class="nf-hp-address">{{ address|nl2br }}</p>
+            {% endif %}
+            {% if map_link_url %}
+              <a href="{{ map_link_url }}" target="_blank" rel="noopener noreferrer" class="nf-hp-btn nf-hp-btn--primary">
+                Open in Google Maps ↗
+              </a>
+            {% endif %}
+          </div>
+
+          <div class="nf-hp-map-wrap">
+            {% if map_embed_url %}
+              <iframe
+                title="Google Map for {{ title }}"
+                src="{{ map_embed_url }}"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen>
+              </iframe>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {# 5. Contact Information & Contact Support #}
+  <section id="contact" class="nf-hp-section nf-hp-section--tinted">
+    <div class="nf-hp-container">
+      <div class="nf-hp-section-head">
+        <h2>Contact &amp; Support</h2>
+        <p>Reach out for room availability, visits, or resident support.</p>
+      </div>
+
+      <div class="nf-hp-contact-grid">
+        <div class="nf-hp-contact-card">
+          <div class="nf-hp-contact-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <h3>Contact Information</h3>
+          <ul class="nf-hp-contact-list">
+            <li>
+              <span>Phone</span>
+              {% if phone %}
+                <a href="tel:{{ phone }}">{{ phone }}</a>
+              {% else %}
+                <strong>Not provided</strong>
+              {% endif %}
+            </li>
+            <li>
+              <span>Email</span>
+              {% if email %}
+                <a href="mailto:{{ email }}">{{ email }}</a>
+              {% else %}
+                <strong>Not provided</strong>
+              {% endif %}
+            </li>
+          </ul>
+        </div>
+
+        <div class="nf-hp-contact-card">
+          <div class="nf-hp-contact-icon nf-hp-contact-icon--sky">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3>Contact Support</h3>
+          <ul class="nf-hp-contact-list">
+            <li>
+              <span>Support / Warden Phone</span>
+              {% if support_phone %}
+                <a href="tel:{{ support_phone }}">{{ support_phone }}</a>
+              {% elseif phone %}
+                <a href="tel:{{ phone }}">{{ phone }}</a>
+              {% else %}
+                <strong>Not provided</strong>
+              {% endif %}
+            </li>
+            <li>
+              <span>Support Email</span>
+              {% if support_email %}
+                <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+              {% elseif email %}
+                <a href="mailto:{{ email }}">{{ email }}</a>
+              {% else %}
+                <strong>Not provided</strong>
+              {% endif %}
+            </li>
+            <li>
+              <span>Support Hours</span>
+              <strong>{{ support_hours ?: 'Mon - Sun, 9:00 AM - 8:00 PM' }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,47 @@
+<div class="nf-rent-receipt-card">
+  <div class="nf-receipt-amount-box">
+    <div>
+      <span>Amount</span>
+      <strong>{{ amount }}</strong>
+    </div>
+    <span class="rent-status {{ status_class }}">{{ status }}</span>
+  </div>
+
+  <div class="nf-receipt-grid">
+    <div class="nf-receipt-item">
+      <span>Tenant</span>
+      <strong>{{ tenant }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Hostel</span>
+      <strong>{{ hostel }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Rental Period</span>
+      <strong>{{ period }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Received On</span>
+      <strong>{{ received_on }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Payment Type</span>
+      <strong>{{ payment_type }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Transaction / Reference</span>
+      <strong>{{ reference }}</strong>
+    </div>
+  </div>
+
+  {% if notes %}
+    <div class="nf-receipt-notes">
+      <span>Notes</span>
+      <p>{{ notes|nl2br }}</p>
+    </div>
+  {% endif %}
+
+  <div class="nf-receipt-footer">
+    <a href="{{ edit_url }}" class="nf-receipt-edit-btn use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>Edit Payment</a>
+  </div>
+</div>

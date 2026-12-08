@@ -1,0 +1,81 @@
+<div class="nf-home">
+
+  {# Hero Banner Section #}
+  <section class="nf-banner" style="background-image: url('{{ banner_url }}');">
+    <div class="nf-banner__inner">
+      <div class="nf-banner__content">
+        <span class="nf-banner__badge">NestFlow Hostel &amp; PG Management</span>
+        <h1>Manage your hostels, tenants, staff &amp; inventory in one smart platform.</h1>
+        <p>Built for hostel and co-living owners who want real-time visibility into occupancy, monthly rent expectations, staff payroll, daily expenses, and low-stock alerts.</p>
+
+        <div class="nf-banner__actions">
+          {% if can_access_dashboard %}
+            <a href="{{ dashboard_url }}" class="nf-home-btn nf-home-btn--primary">Open Command Center →</a>
+          {% elseif is_authenticated %}
+            <a href="#product-info" class="nf-home-btn nf-home-btn--primary">Explore Features</a>
+          {% else %}
+            <a href="{{ login_url }}" class="nf-home-btn nf-home-btn--primary">Owner Sign In →</a>
+          {% endif %}
+          <a href="#product-info" class="nf-home-btn nf-home-btn--ghost">Product Overview</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# Product Information Section #}
+  <section id="product-info" class="nf-product-section">
+    <div class="nf-product-head">
+      <h2>Everything you need to run a profitable hostel</h2>
+      <p>NestFlow replaces scattered spreadsheets with one secure, owner-scoped workspace across all your properties.</p>
+    </div>
+
+    <div class="nf-product-grid">
+      <article class="nf-product-card">
+        <div class="nf-product-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+        </div>
+        <h3>Multi-Hostel Control</h3>
+        <p>Manage single or multiple hostel branches from one login, with strict property-level data isolation.</p>
+      </article>
+
+      <article class="nf-product-card">
+        <div class="nf-product-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Tenants &amp; Monthly Rent</h3>
+        <p>Track room numbers, joining dates, security deposits, active/inactive status, and expected monthly rent.</p>
+      </article>
+
+      <article class="nf-product-card">
+        <div class="nf-product-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <h3>Staff &amp; Payroll</h3>
+        <p>Maintain wardens, cooks, and housekeeping records by hostel with clear monthly salary summaries.</p>
+      </article>
+
+      <article class="nf-product-card">
+        <div class="nf-product-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <h3>Expense Tracking</h3>
+        <p>Log electricity, water, groceries, repairs, and salaries with payment modes and uploaded receipts.</p>
+      </article>
+
+      <article class="nf-product-card">
+        <div class="nf-product-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <h3>Inventory &amp; Stock Alerts</h3>
+        <p>Automatically update stock quantities on every Stock In/Out entry and get alerted before items run out.</p>
+      </article>
+
+      <article class="nf-product-card">
+        <div class="nf-product-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Hostel-Wise Reports</h3>
+        <p>Filter inventory valuation, low-stock counts, and expense categories across any hostel or date range.</p>
+      </article>
+    </div>
+  </section>

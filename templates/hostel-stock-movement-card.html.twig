@@ -1,0 +1,35 @@
+<div class="nf-rent-receipt-card">
+  <div class="nf-receipt-amount-box">
+    <div>
+      <span>Quantity Moved</span>
+      <strong>{{ quantity }} {{ unit }}</strong>
+    </div>
+    <span class="movement-type {{ type_class }}">{{ type }}</span>
+  </div>
+
+  <div class="nf-receipt-grid">
+    <div class="nf-receipt-item">
+      <span>Inventory Item</span>
+      <strong>{{ inventory }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Hostel</span>
+      <strong>{{ hostel }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Movement Date</span>
+      <strong>{{ date }}</strong>
+    </div>
+    <div class="nf-receipt-item">
+      <span>Recorded By</span>
+      <strong>{{ recorded_by }}</strong>
+    </div>
+  </div>
+
+  {% if reason %}
+    <div class="nf-receipt-notes">
+      <span>Reason / Notes</span>
+      <p>{{ reason|nl2br }}</p>
+    </div>
+  {% endif %}
+</div>

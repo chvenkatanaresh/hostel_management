@@ -1,0 +1,266 @@
+.tenant-management {
+    padding: 24px;
+}
+
+.tenant-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.tenant-page-header h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.tenant-page-header p {
+    margin: 0;
+    color: #64748b;
+}
+
+.tenant-add-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff !important;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.tenant-add-button:hover {
+    background: #1d4ed8;
+}
+
+.tenant-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.tenant-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.tenant-summary-card .summary-label {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.tenant-summary-card strong {
+    color: #0f172a;
+    font-size: 30px;
+}
+
+.tenant-summary-card .summary-description {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.tenant-table-section {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.tenant-table-header {
+    margin-bottom: 20px;
+}
+
+.tenant-table-header h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+}
+
+.tenant-table-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.tenant-table-wrapper {
+    overflow-x: auto;
+}
+
+.tenant-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.tenant-table th {
+    padding: 14px;
+    background: #f8fafc;
+    color: #475569;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tenant-table td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+}
+
+.tenant-name {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.tenant-rent {
+    font-weight: 600;
+}
+
+.tenant-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tenant-status--active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.tenant-status--inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.tenant-actions {
+    white-space: nowrap;
+}
+
+.tenant-actions a {
+    margin-right: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.tenant-view-link {
+    color: #2563eb;
+}
+
+.tenant-delete-link {
+    color: #dc2626;
+}
+
+.tenant-actions a:hover {
+    text-decoration: underline;
+}
+
+.tenant-empty-state {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.tenant-empty-state .empty-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.tenant-empty-state h3 {
+    margin-bottom: 8px;
+}
+
+.tenant-empty-state p {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .tenant-management {
+        padding: 15px;
+    }
+
+    .tenant-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tenant-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .tenant-table-section {
+        padding: 15px;
+    }
+}
+
+/* Tenant Search and Filter */
+.tenant-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.tenant-filter-form input,
+.tenant-filter-form select {
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.tenant-filter-form input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.tenant-filter-form button {
+    min-height: 42px;
+    padding: 8px 20px;
+    background: #2563eb;
+    color: #ffffff;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.tenant-filter-form a {
+    color: #4b5563;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.tenant-filter-form button:hover {
+    background: #1d4ed8;
+}
+
+@media (max-width: 600px) {
+    .tenant-filter-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .tenant-filter-form input,
+    .tenant-filter-form select,
+    .tenant-filter-form button {
+        width: 100%;
+    }
+}

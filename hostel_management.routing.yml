@@ -1,0 +1,162 @@
+hostel_management.home:
+  path: '/home'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\HomeController::index'
+    _title: 'NestFlow'
+  requirements:
+    _access: 'TRUE'
+
+hostel_management.hostel_public_page:
+  path: '/hostel/{node}'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\HostelPublicController::view'
+    _title_callback: '\Drupal\hostel_management\Controller\HostelPublicController::title'
+  options:
+    parameters:
+      node:
+        type: entity:node
+  requirements:
+    _custom_access: '\Drupal\hostel_management\Controller\HostelPublicController::access'
+
+hostel_management.owner_dashboard:
+  path: '/owner/dashboard'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\OwnerDashboardController::dashboard'
+    _title: 'Hostel Central'
+  requirements:
+    _permission: 'access hostel owner dashboard'
+
+hostel_management.staff_list:
+  path: '/owner/staff'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\StaffController::listing'
+    _title: 'Staff'
+  requirements:
+    _permission: 'access hostel owner dashboard'
+
+hostel_management.staff_view:
+  path: '/owner/staff/{node}'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\StaffController::viewModal'
+    _title_callback: '\Drupal\hostel_management\Controller\StaffController::viewTitle'
+  options:
+    parameters:
+      node:
+        type: entity:node
+  requirements:
+    _entity_access: 'node.view'
+
+hostel_management.tenant_list:
+  path: '/owner/tenants'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\TenantController::listing'
+    _title: 'Tenants'
+  requirements:
+    _permission: 'access hostel owner dashboard'
+
+hostel_management.tenant_view:
+  path: '/owner/tenants/{node}'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\TenantController::viewModal'
+    _title_callback: '\Drupal\hostel_management\Controller\TenantController::viewTitle'
+  options:
+    parameters:
+      node:
+        type: entity:node
+  requirements:
+    _entity_access: 'node.view'
+
+hostel_management.tenant_rent_list:
+  path: '/owner/tenant-rents'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\TenantRentController::listing'
+    _title: 'Tenant Rental History'
+  requirements:
+    _permission: 'access hostel owner dashboard'
+
+hostel_management.tenant_rent_view:
+  path: '/owner/tenant-rents/{node}'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\TenantRentController::viewModal'
+    _title: 'Rent Payment Details'
+  options:
+    parameters:
+      node:
+        type: entity:node
+  requirements:
+    _entity_access: 'node.view'
+
+hostel_management.expense_list:
+  path: '/owner/expenses'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\ExpenseController::listing'
+    _title: 'Expenses'
+  requirements:
+    _permission: 'access hostel owner dashboard'
+
+hostel_management.expense_view:
+  path: '/owner/expenses/{node}'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\ExpenseController::viewModal'
+    _title: 'Expense Details'
+  options:
+    parameters:
+      node:
+        type: entity:node
+  requirements:
+    _entity_access: 'node.view'
+
+hostel_management.inventory_list:
+  path: '/owner/inventory'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\InventoryController::listing'
+    _title: 'Inventory Management'
+  requirements:
+    _permission: 'access hostel owner dashboard'
+
+hostel_management.inventory_view:
+  path: '/owner/inventory/{node}'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\InventoryController::viewModal'
+    _title: 'Inventory Item Details'
+  options:
+    parameters:
+      node:
+        type: entity:node
+  requirements:
+    _entity_access: 'node.view'
+
+hostel_management.stock_movement_list:
+  path: '/owner/stock-movements'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\StockMovementController::listing'
+    _title: 'Stock Movement History'
+  requirements:
+    _permission: 'access hostel owner dashboard'
+
+hostel_management.stock_movement_view:
+  path: '/owner/stock-movements/{node}'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\StockMovementController::viewModal'
+    _title: 'Stock Movement Details'
+  options:
+    parameters:
+      node:
+        type: entity:node
+  requirements:
+    _entity_access: 'node.view'
+
+hostel_management.inventory_report:
+  path: '/owner/inventory-report'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\InventoryReportController::listing'
+    _title: 'Hostel-wise Inventory Report'
+  requirements:
+    _permission: 'access hostel owner dashboard'
+
+hostel_management.inventory_report_export:
+  path: '/owner/inventory-report/export'
+  defaults:
+    _controller: '\Drupal\hostel_management\Controller\InventoryReportController::exportCsv'
+  requirements:
+    _permission: 'access hostel owner dashboard'

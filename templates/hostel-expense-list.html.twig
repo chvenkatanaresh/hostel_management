@@ -1,0 +1,118 @@
+{% import '@hostel_management/_action-icons.html.twig' as icons %}
+<div class="expense-management">
+
+  <div class="expense-page-header">
+    <div>
+      <p>Track and categorize expenses across your hostels.</p>
+    </div>
+
+    <a href="{{ add_expense_url }}" class="expense-add-button use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>
+      + Add Expense
+    </a>
+  </div>
+
+  <div class="expense-summary">
+    <div class="expense-summary-card">
+      <span class="expense-summary-label">Total Expenses</span>
+      <strong>{{ total_expenses }}</strong>
+    </div>
+
+    <div class="expense-summary-card">
+      <span class="expense-summary-label">Total Amount</span>
+      <strong>{{ total_amount }}</strong>
+    </div>
+  </div>
+
+  <form method="get" action="{{ path('hostel_management.expense_list') }}" class="expense-filter-form">
+    <input type="search" name="search" value="{{ search }}" placeholder="Search expense title">
+
+    {% if hostels|length > 1 %}
+      <select name="hostel">
+        <option value="all" {% if selected_hostel == 'all' %}selected{% endif %}>All Hostels</option>
+        {% for h in hostels %}
+          <option value="{{ h.id }}" {% if selected_hostel == h.id %}selected{% endif %}>{{ h.label }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+
+    <select name="category">
+      <option value="">All Categories</option>
+      <option value="rent" {% if category_filter == 'rent' %}selected{% endif %}>Rent</option>
+      <option value="electricity" {% if category_filter == 'electricity' %}selected{% endif %}>Electricity</option>
+      <option value="water" {% if category_filter == 'water' %}selected{% endif %}>Water</option>
+      <option value="food" {% if category_filter == 'food' %}selected{% endif %}>Food &amp; Groceries</option>
+      <option value="maintenance" {% if category_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
+      <option value="salary" {% if category_filter == 'salary' %}selected{% endif %}>Salary</option>
+      <option value="internet" {% if category_filter == 'internet' %}selected{% endif %}>Internet</option>
+      <option value="cleaning" {% if category_filter == 'cleaning' %}selected{% endif %}>Cleaning</option>
+      <option value="repairs" {% if category_filter == 'repairs' %}selected{% endif %}>Repairs</option>
+      <option value="other" {% if category_filter == 'other' %}selected{% endif %}>Other</option>
+    </select>
+
+    <select name="payment_mode">
+      <option value="">All Payment Modes</option>
+      <option value="cash" {% if payment_filter == 'cash' %}selected{% endif %}>Cash</option>
+      <option value="upi" {% if payment_filter == 'upi' %}selected{% endif %}>UPI</option>
+      <option value="bank_transfer" {% if payment_filter == 'bank_transfer' %}selected{% endif %}>Bank Transfer</option>
+      <option value="card" {% if payment_filter == 'card' %}selected{% endif %}>Card</option>
+      <option value="other" {% if payment_filter == 'other' %}selected{% endif %}>Other</option>
+    </select>
+
+    <button type="submit">Search</button>
+    <a href="{{ path('hostel_management.expense_list') }}">Reset</a>
+  </form>
+
+  {% if grouped_expenses %}
+    {% for group in grouped_expenses %}
+      <div class="hm-hostel-group">
+        <div class="hm-hostel-group-header">
+          <span>{{ group.hostel_name }}</span>
+          <span class="hm-hostel-count">{{ group.items|length }} {{ group.items|length == 1 ? 'expense' : 'expenses' }}</span>
+        </div>
+        <div class="expense-table-wrapper">
+          <table class="expense-table">
+            <thead>
+              <tr>
+                <th>Expense Title</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Payment Mode</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for expense in group.items %}
+                <tr>
+                  <td><strong>{{ expense.title }}</strong></td>
+                  <td><span class="hm-pill">{{ expense.category }}</span></td>
+                  <td class="expense-amount">{{ expense.amount }}</td>
+                  <td>{{ expense.date }}</td>
+                  <td>{{ expense.payment_mode }}</td>
+                  <td class="expense-actions hm-actions-cell">
+                    {{ icons.icon_link(expense.view_url, 'View Expense', 'view', 720) }}
+                    {{ icons.icon_link(expense.edit_url, 'Edit Expense', 'edit', 680) }}
+                    {{ icons.icon_link(expense.delete_url, 'Delete Expense', 'delete', 520) }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="expense-table-wrapper">
+      <table class="expense-table">
+        <tbody>
+          <tr>
+            <td colspan="6" class="expense-empty">No expenses found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  {{ pager }}
+
+</div>

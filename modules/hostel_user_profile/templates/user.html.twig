@@ -1,0 +1,137 @@
+<article{{ attributes.addClass('nf-user-profile') }}>
+  <div class="nf-user-hero-card">
+    <div class="nf-user-cover"></div>
+    <div class="nf-user-hero-body">
+      <div class="nf-user-identity">
+        {% if nf_profile.photo_url %}
+          <img src="{{ nf_profile.photo_url }}" alt="{{ nf_profile.display_name }}" class="nf-user-avatar">
+        {% else %}
+          <div class="nf-user-avatar nf-user-avatar--initials" aria-hidden="true">{{ nf_profile.initials }}</div>
+        {% endif %}
+
+        <div class="nf-user-title-block">
+          <div class="nf-user-name-row">
+            <h2>{{ nf_profile.display_name }}</h2>
+            <span class="nf-user-status {{ nf_profile.is_active ? 'nf-user-status--active' : 'nf-user-status--blocked' }}">
+              {{ nf_profile.status }}
+            </span>
+          </div>
+          <div class="nf-user-meta-row">
+            <span class="nf-user-handle">@{{ nf_profile.username }}</span>
+            {% for role in nf_profile.roles %}
+              <span class="nf-user-role-pill">{{ role }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="nf-user-actions">
+        {% if nf_profile.dashboard_url %}
+          <a href="{{ nf_profile.dashboard_url }}" class="nf-user-btn nf-user-btn--secondary">Owner Dashboard</a>
+        {% endif %}
+        {% if nf_profile.edit_url %}
+          <a href="{{ nf_profile.edit_url }}" class="nf-user-btn nf-user-btn--primary use-ajax" data-dialog-type="modal" data-dialog-options='{"width":720}'>Edit Profile</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="nf-user-grid">
+    <section class="nf-user-panel">
+      <h3 class="nf-user-panel-title">Account Information</h3>
+      <div class="nf-user-info-list">
+        <div class="nf-user-info-item">
+          <span>Email Address</span>
+          <strong>{{ nf_profile.email }}</strong>
+        </div>
+        {% if nf_profile.phone %}
+          <div class="nf-user-info-item">
+            <span>Phone Number</span>
+            <strong>{{ nf_profile.phone }}</strong>
+          </div>
+        {% endif %}
+        <div class="nf-user-info-item">
+          <span>Username</span>
+          <strong>{{ nf_profile.username }}</strong>
+        </div>
+        <div class="nf-user-info-item">
+          <span>Member Since</span>
+          <strong>{{ nf_profile.member_since }}</strong>
+        </div>
+        <div class="nf-user-info-item">
+          <span>Last Active</span>
+          <strong>{{ nf_profile.last_access }}</strong>
+        </div>
+        {% if nf_profile.location %}
+          <div class="nf-user-info-item">
+            <span>Location</span>
+            <strong>{{ nf_profile.location }}</strong>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if nf_profile.address %}
+        <div class="nf-user-info-item" style="margin-top:14px;">
+          <span>Address</span>
+          <strong>{{ nf_profile.address|nl2br }}</strong>
+        </div>
+      {% endif %}
+
+      {% if nf_profile.bio %}
+        <div class="nf-user-info-item" style="margin-top:14px;">
+          <span>About / Bio</span>
+          <strong>{{ nf_profile.bio|nl2br }}</strong>
+        </div>
+      {% endif %}
+
+      {% set extra_content = content|without(
+        'user_picture',
+        'member_for',
+        'field_user_first_name',
+        'field_user_last_name',
+        'field_user_phone',
+        'field_user_address',
+        'field_user_city',
+        'field_user_state',
+        'field_user_pincode',
+        'field_user_bio'
+      ) %}
+      {% if extra_content|render|striptags|trim %}
+        <div class="nf-user-extra-fields">
+          {{ extra_content }}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="nf-user-panel">
+      {% if nf_profile.hostels %}
+        <h3 class="nf-user-panel-title">Managed Hostels ({{ nf_profile.hostels|length }})</h3>
+        <div class="nf-user-hostel-list">
+          {% for hostel in nf_profile.hostels %}
+            <div class="nf-user-hostel-card">
+              <div class="nf-user-hostel-top">
+                <div>
+                  <a href="{{ hostel.public_url }}" class="nf-user-hostel-name">{{ hostel.name }}</a>
+                  <div class="nf-user-hostel-phone">Contact: {{ hostel.phone }}</div>
+                </div>
+                <span class="nf-user-status {{ hostel.is_active ? 'nf-user-status--active' : 'nf-user-status--blocked' }}">
+                  {{ hostel.status }}
+                </span>
+              </div>
+              <div class="nf-user-hostel-stats">
+                <span><strong>{{ hostel.tenants_count }}</strong> Active Tenants</span>
+                <span><strong>{{ hostel.staff_count }}</strong> Active Staff</span>
+                <a href="{{ hostel.public_url }}">Public Page →</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <h3 class="nf-user-panel-title">Workspace Access</h3>
+        <p class="nf-user-empty-note">
+          This account currently has {{ nf_profile.roles|join(', ') }} access on NestFlow.
+        </p>
+      {% endif %}
+    </section>
+  </div>
+</article>

@@ -1,0 +1,11 @@
+name: 'Hostel User Profile'
+type: module
+description: 'Adds structured user profile fields (First Name, Last Name, Phone, Address, City, State, PIN Code, Bio) and integrates them with the NestFlow user profile.'
+package: 'Hostel Management'
+core_version_requirement: ^10 || ^11
+dependencies:
+  - hostel_management:hostel_management
+  - drupal:user
+  - drupal:field
+  - drupal:telephone
+  - drupal:image

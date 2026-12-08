@@ -1,0 +1,1365 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks and access control for Hostel Management.
+ */
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\node\Entity\Node;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_file_download().
+ */
+function hostel_management_file_download($uri) {
+  $scheme = \Drupal::service('stream_wrapper_manager')->getScheme($uri);
+  if ($scheme !== 'private') {
+    return NULL;
+  }
+
+  $target = \Drupal::service('stream_wrapper_manager')->getTarget($uri);
+  $protected_prefixes = [
+    'address-proofs/',
+    'tenants/photos/',
+    'staff/photos/',
+  ];
+
+  foreach ($protected_prefixes as $prefix) {
+    if (str_starts_with($target, $prefix)) {
+      $account = \Drupal::currentUser();
+      if ($account->isAnonymous()) {
+        return -1;
+      }
+      // Let file_file_download() enforce parent entity view access per owner.
+      return NULL;
+    }
+  }
+
+  return NULL;
+}
+
+/**
+ * Implements hook_node_access().
+ */
+function hostel_management_node_access(
+  NodeInterface $node,
+  $op,
+  AccountInterface $account
+) {
+  $bundle = $node->bundle();
+  $managed_bundles = ['hostel', 'staff', 'tenant', 'tenant_rent', 'expense', 'inventory', 'stock_movement'];
+
+  if (!in_array($bundle, $managed_bundles, TRUE)) {
+    return AccessResult::neutral();
+  }
+
+  // Administrators retain normal Drupal permissions across all managed types.
+  if ($account->hasPermission('administer nodes')) {
+    return AccessResult::neutral();
+  }
+
+  // Only Owners can access managed records.
+  if (!$account->hasRole('owner')) {
+    return AccessResult::forbidden()->cachePerUser();
+  }
+
+  // HOSTEL ACCESS.
+  if ($bundle === 'hostel') {
+    $owner_field = $node->get('field_hostel_owner');
+
+    if (
+      in_array($op, ['view', 'update'], TRUE) &&
+      $node->isPublished() &&
+      !$owner_field->isEmpty() &&
+      (int) $owner_field->target_id === (int) $account->id()
+    ) {
+      return AccessResult::allowed()
+        ->cachePerUser()
+        ->addCacheableDependency($node);
+    }
+
+    return AccessResult::forbidden()
+      ->cachePerUser()
+      ->addCacheableDependency($node);
+  }
+
+  // STOCK MOVEMENT ACCESS (resolved via Inventory -> Hostel).
+  if ($bundle === 'stock_movement') {
+    if ($op === 'create') {
+      return AccessResult::allowedIf(
+        $account->hasPermission('create stock_movement content')
+      )->cachePerUser();
+    }
+
+    // Stock movement history cannot be edited or deleted.
+    if (in_array($op, ['update', 'delete'], TRUE)) {
+      return AccessResult::forbidden()
+        ->cachePerUser()
+        ->addCacheableDependency($node);
+    }
+
+    if ($node->get('field_movement_inventory')->isEmpty()) {
+      return AccessResult::forbidden()
+        ->cachePerUser()
+        ->addCacheableDependency($node);
+    }
+
+    $inventory = $node->get('field_movement_inventory')->entity;
+    if (!$inventory || $inventory->bundle() !== 'inventory' || $inventory->get('field_inventory_hostel')->isEmpty()) {
+      return AccessResult::forbidden()
+        ->cachePerUser()
+        ->addCacheableDependency($node);
+    }
+
+    $hostel = $inventory->get('field_inventory_hostel')->entity;
+    if (!$hostel || $hostel->bundle() !== 'hostel') {
+      return AccessResult::forbidden()
+        ->cachePerUser()
+        ->addCacheableDependency($node)
+        ->addCacheableDependency($inventory);
+    }
+
+    $owner_field = $hostel->get('field_hostel_owner');
+    $is_own_hostel = !$owner_field->isEmpty() && (int) $owner_field->target_id === (int) $account->id();
+
+    if ($is_own_hostel && $op === 'view' && $node->isPublished()) {
+      return AccessResult::allowed()
+        ->cachePerUser()
+        ->addCacheableDependency($node)
+        ->addCacheableDependency($inventory)
+        ->addCacheableDependency($hostel);
+    }
+
+    return AccessResult::forbidden()
+      ->cachePerUser()
+      ->addCacheableDependency($node)
+      ->addCacheableDependency($inventory)
+      ->addCacheableDependency($hostel);
+  }
+
+  // STAFF, TENANT, TENANT_RENT, EXPENSE, and INVENTORY ACCESS.
+  $hostel_field_map = [
+    'staff' => 'field_staff_hostel',
+    'tenant' => 'field_tenant_hostel',
+    'tenant_rent' => 'field_rent_hostel',
+    'expense' => 'field_expense_hostel',
+    'inventory' => 'field_inventory_hostel',
+  ];
+
+  if (isset($hostel_field_map[$bundle])) {
+    return _hostel_management_check_hostel_record_access(
+      $node,
+      $bundle,
+      $hostel_field_map[$bundle],
+      $op,
+      $account
+    );
+  }
+
+  return AccessResult::neutral();
+}
+
+/**
+ * Checks Owner access for a node linked to a Hostel via an entity reference.
+ */
+function _hostel_management_check_hostel_record_access(
+  NodeInterface $node,
+  string $bundle,
+  string $hostel_field,
+  string $op,
+  AccountInterface $account
+): AccessResult {
+  if ($op === 'create') {
+    return AccessResult::allowedIf(
+      $account->hasPermission('create ' . $bundle . ' content')
+    )->cachePerUser();
+  }
+
+  if ($node->get($hostel_field)->isEmpty()) {
+    return AccessResult::forbidden()
+      ->cachePerUser()
+      ->addCacheableDependency($node);
+  }
+
+  $hostel = $node->get($hostel_field)->entity;
+  if (!$hostel || $hostel->bundle() !== 'hostel') {
+    return AccessResult::forbidden()
+      ->cachePerUser()
+      ->addCacheableDependency($node);
+  }
+
+  $owner_field = $hostel->get('field_hostel_owner');
+  $is_own_hostel = !$owner_field->isEmpty() && (int) $owner_field->target_id === (int) $account->id();
+
+  if ($is_own_hostel && $op === 'view' && $node->isPublished()) {
+    return AccessResult::allowed()
+      ->cachePerUser()
+      ->addCacheableDependency($node)
+      ->addCacheableDependency($hostel);
+  }
+
+  if ($is_own_hostel && in_array($op, ['update', 'delete'], TRUE)) {
+    return AccessResult::allowed()
+      ->cachePerUser()
+      ->addCacheableDependency($node)
+      ->addCacheableDependency($hostel);
+  }
+
+  return AccessResult::forbidden()
+    ->cachePerUser()
+    ->addCacheableDependency($node)
+    ->addCacheableDependency($hostel);
+}
+
+/**
+ * Implements hook_theme().
+ */
+function hostel_management_theme($existing, $type, $theme, $path) {
+  return [
+    'hostel_owner_dashboard' => [
+      'variables' => [
+        'owner_name' => NULL,
+        'total_hostels' => 0,
+        'total_staff' => 0,
+        'total_tenants' => 0,
+        'total_expenses' => '₹0.00',
+        'monthly_rent_expected' => '₹0.00',
+        'monthly_salary_total' => '₹0.00',
+        'total_rent_collected' => '₹0.00',
+        'active_tenants' => 0,
+        'inactive_tenants' => 0,
+        'active_staff' => 0,
+        'inactive_staff' => 0,
+        'hostels' => [],
+        'filter_hostels' => [],
+        'selected_hostel' => 'all',
+        'total_inventory_items' => 0,
+        'low_stock_inventory_items' => 0,
+        'out_of_stock_inventory_items' => 0,
+        'inventory_alert_items' => [],
+        'total_inventory_value' => '₹0.00',
+        'chart_data' => [],
+      ],
+      'template' => 'hostel-owner-dashboard',
+      'path' => $path . '/templates',
+    ],
+    'hostel_staff_list' => [
+      'variables' => [
+        'staff_members' => [],
+        'grouped_staff' => [],
+        'total_staff' => 0,
+        'active_staff' => 0,
+        'inactive_staff' => 0,
+        'add_staff_url' => '',
+        'hostels' => [],
+        'selected_hostel' => 'all',
+        'search' => '',
+        'status_filter' => '',
+      ],
+      'template' => 'hostel-staff-list',
+      'path' => $path . '/templates',
+    ],
+    'hostel_tenant_list' => [
+      'variables' => [
+        'tenant_members' => [],
+        'grouped_tenants' => [],
+        'total_tenants' => 0,
+        'active_tenants' => 0,
+        'inactive_tenants' => 0,
+        'add_tenant_url' => '',
+        'hostels' => [],
+        'selected_hostel' => 'all',
+        'search' => '',
+        'status_filter' => '',
+        'pager' => NULL,
+      ],
+      'template' => 'hostel-tenant-list',
+      'path' => $path . '/templates',
+    ],
+    'hostel_expense_list' => [
+      'variables' => [
+        'expenses' => [],
+        'grouped_expenses' => [],
+        'total_expenses' => 0,
+        'total_amount' => '₹0.00',
+        'add_expense_url' => '',
+        'hostels' => [],
+        'selected_hostel' => 'all',
+        'search' => '',
+        'category_filter' => '',
+        'payment_filter' => '',
+        'pager' => NULL,
+      ],
+      'template' => 'hostel-expense-list',
+      'path' => $path . '/templates',
+    ],
+    'hostel_inventory_list' => [
+      'variables' => [
+        'inventory_items' => [],
+        'grouped_inventory' => [],
+        'total_items' => 0,
+        'low_stock_items' => 0,
+        'out_of_stock_items' => 0,
+        'total_inventory_value' => '₹0.00',
+        'add_inventory_url' => '',
+        'hostels' => [],
+        'selected_hostel' => 'all',
+        'search' => '',
+        'category_filter' => '',
+        'status_filter' => '',
+        'pager' => NULL,
+      ],
+      'template' => 'hostel-inventory-list',
+      'path' => $path . '/templates',
+    ],
+    'hostel_stock_movement_list' => [
+      'variables' => [
+        'movements' => [],
+        'grouped_movements' => [],
+        'total_movements' => 0,
+        'add_movement_url' => '',
+        'hostels' => [],
+        'selected_hostel' => 'all',
+        'type_filter' => '',
+        'search' => '',
+        'pager' => NULL,
+      ],
+      'template' => 'hostel-stock-movement-list',
+      'path' => $path . '/templates',
+    ],
+    'hostel_stock_movement_card' => [
+      'variables' => [
+        'title' => '',
+        'inventory' => '-',
+        'hostel' => '-',
+        'type' => '-',
+        'type_class' => '',
+        'quantity' => '0',
+        'unit' => '',
+        'date' => '-',
+        'recorded_by' => '-',
+        'reason' => '',
+      ],
+      'template' => 'hostel-stock-movement-card',
+      'path' => $path . '/templates',
+    ],
+    'hostel_inventory_report' => [
+      'variables' => [
+        'reports' => [],
+        'overall_items' => 0,
+        'overall_low_stock' => 0,
+        'overall_out_of_stock' => 0,
+        'overall_value' => '₹0.00',
+        'hostels' => [],
+        'selected_hostel' => 'all',
+        'date_from' => '',
+        'date_to' => '',
+        'export_url' => '',
+      ],
+      'template' => 'hostel-inventory-report',
+      'path' => $path . '/templates',
+    ],
+    'hostel_user_login_form' => [
+      'render element' => 'form',
+      'template' => 'hostel-user-login-form',
+      'path' => $path . '/templates',
+    ],
+    'hostel_home' => [
+      'variables' => [
+        'banner_url' => '',
+        'is_authenticated' => FALSE,
+        'can_access_dashboard' => FALSE,
+        'dashboard_url' => '',
+        'login_url' => '',
+      ],
+      'template' => 'hostel-home',
+      'path' => $path . '/templates',
+    ],
+    'hostel_public_page' => [
+      'variables' => [
+        'hostel_id' => 0,
+        'title' => '',
+        'subtitle' => '',
+        'description' => '',
+        'banner_url' => '',
+        'gallery' => [],
+        'facilities' => [],
+        'address' => '',
+        'map_embed_url' => '',
+        'map_link_url' => '',
+        'phone' => '',
+        'email' => '',
+        'support_phone' => '',
+        'support_email' => '',
+        'support_hours' => '',
+        'can_edit' => FALSE,
+        'edit_url' => '',
+      ],
+      'template' => 'hostel-public-page',
+      'path' => $path . '/templates',
+    ],
+    'hostel_tenant_rent_list' => [
+      'variables' => [
+        'rent_logs' => [],
+        'grouped_rent_logs' => [],
+        'total_logs' => 0,
+        'total_collected' => '₹0.00',
+        'paid_count' => 0,
+        'pending_count' => 0,
+        'add_rent_url' => '',
+        'hostels' => [],
+        'tenants' => [],
+        'selected_hostel' => 'all',
+        'selected_tenant' => 'all',
+        'lock_tenant_filter' => FALSE,
+        'active_tenant_info' => [],
+        'payment_filter' => '',
+        'status_filter' => '',
+        'search' => '',
+        'pager' => NULL,
+      ],
+      'template' => 'hostel-tenant-rent-list',
+      'path' => $path . '/templates',
+    ],
+    'hostel_tenant_rent_card' => [
+      'variables' => [
+        'title' => '',
+        'tenant' => '-',
+        'hostel' => '-',
+        'period' => '-',
+        'amount' => '₹0.00',
+        'payment_type' => '-',
+        'received_on' => '-',
+        'reference' => '-',
+        'notes' => '',
+        'status' => 'Paid',
+        'status_class' => 'rent-status--paid',
+        'edit_url' => '',
+      ],
+      'template' => 'hostel-tenant-rent-card',
+      'path' => $path . '/templates',
+    ],
+    'hostel_expense_card' => [
+      'variables' => [
+        'title' => '',
+        'hostel' => '-',
+        'category' => '-',
+        'amount' => '₹0.00',
+        'date' => '-',
+        'payment_mode' => '-',
+        'description' => '',
+        'receipt_url' => '',
+        'receipt_name' => '',
+        'edit_url' => '',
+      ],
+      'template' => 'hostel-expense-card',
+      'path' => $path . '/templates',
+    ],
+    'hostel_tenant_card' => [
+      'variables' => [
+        'name' => '',
+        'initials' => '',
+        'hostel' => '-',
+        'room' => '-',
+        'phone' => '-',
+        'email' => '-',
+        'joining_date' => '-',
+        'exit_date' => '-',
+        'address' => '',
+        'photo_url' => '',
+        'address_proofs' => [],
+        'monthly_rent' => '₹0.00',
+        'security_deposit' => '₹0.00',
+        'status' => 'Active',
+        'status_class' => 'tenant-status--active',
+        'collect_rent_url' => '',
+        'rental_history_url' => '',
+        'edit_url' => '',
+      ],
+      'template' => 'hostel-tenant-card',
+      'path' => $path . '/templates',
+    ],
+    'hostel_staff_card' => [
+      'variables' => [
+        'name' => '',
+        'initials' => '',
+        'hostel' => '-',
+        'designation' => '-',
+        'phone' => '-',
+        'email' => '-',
+        'joining_date' => '-',
+        'exit_date' => '-',
+        'address' => '',
+        'photo_url' => '',
+        'address_proofs' => [],
+        'salary' => '₹0.00',
+        'status' => 'Active',
+        'status_class' => 'staff-status--active',
+        'edit_url' => '',
+      ],
+      'template' => 'hostel-staff-card',
+      'path' => $path . '/templates',
+    ],
+    'hostel_inventory_card' => [
+      'variables' => [
+        'name' => '',
+        'hostel' => '-',
+        'category' => '-',
+        'quantity' => '0',
+        'minimum_stock' => '0',
+        'unit' => '',
+        'purchase_price' => '₹0.00',
+        'purchase_date' => '-',
+        'supplier' => '-',
+        'supplier_phone' => '-',
+        'description' => '',
+        'status' => 'Available',
+        'status_class' => 'inventory-status--available',
+        'restock_url' => '',
+        'edit_url' => '',
+      ],
+      'template' => 'hostel-inventory-card',
+      'path' => $path . '/templates',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for Hostel node edit form.
+ */
+function hostel_management_form_node_hostel_form_alter(
+  &$form,
+  FormStateInterface $form_state,
+  $form_id
+) {
+  $account = \Drupal::currentUser();
+
+  if ($account->hasRole('owner') && !$account->hasPermission('administer nodes')) {
+    if (isset($form['field_hostel_owner'])) {
+      $form['field_hostel_owner']['#access'] = FALSE;
+    }
+    if (isset($form['field_hostel_status'])) {
+      $form['field_hostel_status']['#access'] = FALSE;
+    }
+    if (isset($form['revision_information'])) {
+      $form['revision_information']['#access'] = FALSE;
+    }
+    if (isset($form['revision_log'])) {
+      $form['revision_log']['#access'] = FALSE;
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function hostel_management_preprocess_html(array &$variables) {
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  if ($route_name === 'user.login' && \Drupal::currentUser()->isAnonymous()) {
+    $variables['attributes']['class'][] = 'nestflow-login-page';
+  }
+  if ($route_name === 'hostel_management.home') {
+    $variables['attributes']['class'][] = 'nestflow-home-page';
+  }
+  if ($route_name === 'hostel_management.hostel_public_page') {
+    $variables['attributes']['class'][] = 'nestflow-hostel-public-page';
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_login_form.
+ */
+function hostel_management_form_user_login_form_alter(
+  &$form,
+  FormStateInterface $form_state,
+  $form_id
+) {
+  $form['#theme'] = ['hostel_user_login_form'];
+  $form['#attached']['library'][] = 'hostel_management/login_page';
+
+  if (isset($form['name'])) {
+    $form['name']['#title_display'] = 'invisible';
+    $form['name']['#description'] = '';
+    $form['name']['#attributes']['placeholder'] = t('User Name');
+  }
+
+  if (isset($form['pass'])) {
+    $form['pass']['#title_display'] = 'invisible';
+    $form['pass']['#description'] = '';
+    $form['pass']['#attributes']['placeholder'] = t('Password');
+  }
+
+  if (isset($form['actions']['submit'])) {
+    $form['actions']['submit']['#value'] = t('Sign in');
+  }
+
+  $form['#submit'][] = 'hostel_management_user_login_redirect';
+}
+
+/**
+ * Redirects Owners to their dashboard after logging in.
+ */
+function hostel_management_user_login_redirect(array &$form, FormStateInterface $form_state) {
+  $account = \Drupal::currentUser();
+  if ($account->hasRole('owner')) {
+    $form_state->setRedirect('hostel_management.owner_dashboard');
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function hostel_management_preprocess_node(&$variables) {
+  if ($variables['node']->bundle() === 'hostel') {
+    $variables['#attached']['library'][] = 'hostel_management/hostel_detail';
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function hostel_management_page_attachments(array &$attachments) {
+  $active_theme = \Drupal::theme()->getActiveTheme()->getName();
+  if ($active_theme !== 'hostel_pro' && !\Drupal::service('router.admin_context')->isAdminRoute()) {
+    $attachments['#attached']['library'][] = 'hostel_management/header_superfish';
+  }
+}
+
+/**
+ * Returns published Hostel options owned by the given user.
+ */
+function _hostel_management_get_owner_hostel_options(AccountInterface $account): array {
+  $hostel_ids = \Drupal::entityQuery('node')
+    ->accessCheck(FALSE)
+    ->condition('type', 'hostel')
+    ->condition('status', 1)
+    ->condition('field_hostel_owner.target_id', $account->id())
+    ->sort('title', 'ASC')
+    ->execute();
+
+  $options = [];
+  if (!empty($hostel_ids)) {
+    foreach (Node::loadMultiple($hostel_ids) as $hostel) {
+      $options[$hostel->id()] = $hostel->label();
+    }
+  }
+
+  return $options;
+}
+
+/**
+ * Restricts a node form's Hostel field to the current Owner's Hostels.
+ */
+function _hostel_management_alter_hostel_node_form(
+  array &$form,
+  string $hostel_field,
+  string $validator
+): void {
+  $account = \Drupal::currentUser();
+
+  if (isset($form['revision_information'])) {
+    $form['revision_information']['#access'] = FALSE;
+  }
+  if (isset($form['revision_log'])) {
+    $form['revision_log']['#access'] = FALSE;
+  }
+
+  if ($account->hasRole('owner') && !$account->hasPermission('administer nodes')) {
+    $options = _hostel_management_get_owner_hostel_options($account);
+
+    if (isset($form[$hostel_field]['widget'])) {
+      $widget = &$form[$hostel_field]['widget'];
+      if (isset($widget['#options'])) {
+        $widget['#options'] = $options;
+      }
+      if (isset($widget[0]['target_id']['#options'])) {
+        $widget[0]['target_id']['#options'] = $options;
+      }
+    }
+  }
+
+  if (!in_array($validator, $form['#validate'] ?? [], TRUE)) {
+    $form['#validate'][] = $validator;
+  }
+}
+
+/**
+ * Validates that a Hostel entity reference belongs to the current Owner.
+ */
+function _hostel_management_validate_owned_hostel_field(
+  FormStateInterface $form_state,
+  string $field_name,
+  string $error_message
+): void {
+  $account = \Drupal::currentUser();
+
+  if ($account->hasPermission('administer nodes') || !$account->hasRole('owner')) {
+    return;
+  }
+
+  $values = $form_state->getValue($field_name);
+  $hostel_id = $values[0]['target_id'] ?? $values['target_id'] ?? NULL;
+
+  if (empty($hostel_id) || !is_numeric($hostel_id)) {
+    $form_state->setErrorByName($field_name, t('Please select a valid Hostel.'));
+    return;
+  }
+
+  $hostel = Node::load($hostel_id);
+  if (!$hostel || $hostel->bundle() !== 'hostel') {
+    $form_state->setErrorByName($field_name, t('The selected Hostel is invalid.'));
+    return;
+  }
+
+  $owner_field = $hostel->get('field_hostel_owner');
+  $is_own_hostel = !$owner_field->isEmpty() && (int) $owner_field->target_id === (int) $account->id();
+
+  if (!$is_own_hostel) {
+    $form_state->setErrorByName($field_name, $error_message);
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node forms.
+ */
+function hostel_management_form_node_form_alter(
+  &$form,
+  FormStateInterface $form_state,
+  $form_id
+) {
+  $node = $form_state->getFormObject()->getEntity();
+
+  $bundle = $node->bundle();
+  $managed_bundles = ['hostel', 'staff', 'tenant', 'tenant_rent', 'expense', 'inventory', 'stock_movement'];
+
+  if (in_array($bundle, $managed_bundles, TRUE)) {
+    if (isset($form['actions']['preview'])) {
+      $form['actions']['preview']['#access'] = FALSE;
+    }
+    if (isset($form['actions']['submit']['#submit'])) {
+      $form['actions']['submit']['#submit'][] = 'hostel_management_owner_form_redirect';
+    }
+  }
+
+  $title_labels = [
+    'hostel' => t('Hostel Name'),
+    'staff' => t('Staff Name'),
+    'tenant' => t('Name'),
+    'expense' => t('Expense Title'),
+    'inventory' => t('Item Name'),
+    'stock_movement' => t('Movement Reason / Title'),
+  ];
+  if (isset($title_labels[$bundle])) {
+    if (isset($form['title']['widget'][0]['value'])) {
+      $form['title']['widget'][0]['value']['#title'] = $title_labels[$bundle];
+    }
+    if (isset($form['title']['widget'])) {
+      $form['title']['widget']['#title'] = $title_labels[$bundle];
+    }
+  }
+
+  if ($bundle === 'hostel') {
+    $account = \Drupal::currentUser();
+    if ($account->hasRole('owner') && !$account->hasPermission('administer nodes')) {
+      foreach (['field_hostel_owner', 'field_hostel_status', 'revision_information', 'revision_log', 'revision'] as $key) {
+        if (isset($form[$key])) {
+          $form[$key]['#access'] = FALSE;
+        }
+      }
+    }
+  }
+
+  if ($bundle === 'staff') {
+    _hostel_management_alter_hostel_node_form(
+      $form,
+      'field_staff_hostel',
+      'hostel_management_validate_staff_hostel'
+    );
+  }
+
+  if ($bundle === 'tenant_rent') {
+    _hostel_management_alter_tenant_rent_form($form);
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node confirm (delete) forms.
+ */
+function hostel_management_form_node_confirm_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  $node = $form_state->getFormObject()->getEntity();
+  $managed_bundles = ['hostel', 'staff', 'tenant', 'tenant_rent', 'expense', 'inventory', 'stock_movement'];
+
+  if ($node instanceof NodeInterface && in_array($node->bundle(), $managed_bundles, TRUE)) {
+    $form['#submit'][] = 'hostel_management_owner_form_redirect';
+  }
+}
+
+/**
+ * Redirects Owners back to the corresponding management page after save/delete.
+ */
+function hostel_management_owner_form_redirect(array &$form, FormStateInterface $form_state): void {
+  $account = \Drupal::currentUser();
+  if (!$account->hasRole('owner') && !$account->hasPermission('access hostel owner dashboard')) {
+    return;
+  }
+
+  $node = $form_state->getFormObject()->getEntity();
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+
+  $bundle = $node->bundle();
+  $route_map = [
+    'staff' => 'hostel_management.staff_list',
+    'tenant' => 'hostel_management.tenant_list',
+    'expense' => 'hostel_management.expense_list',
+    'inventory' => 'hostel_management.inventory_list',
+    'stock_movement' => 'hostel_management.stock_movement_list',
+  ];
+
+  if ($bundle === 'hostel' && !$node->isNew()) {
+    $form_state->setRedirect('hostel_management.hostel_public_page', ['node' => $node->id()]);
+    return;
+  }
+
+  if ($bundle === 'tenant_rent') {
+    $tenant_id = $node->get('field_rent_tenant')->target_id;
+    $query = $tenant_id ? ['tenant' => $tenant_id] : [];
+    $form_state->setRedirect('hostel_management.tenant_rent_list', [], ['query' => $query]);
+    return;
+  }
+
+  if (isset($route_map[$bundle])) {
+    $form_state->setRedirect($route_map[$bundle]);
+  }
+}
+
+/**
+ * Restricts Tenant Rent form Hostel & Tenant dropdowns to the current Owner.
+ */
+function _hostel_management_alter_tenant_rent_form(array &$form): void {
+  _hostel_management_alter_hostel_node_form(
+    $form,
+    'field_rent_hostel',
+    'hostel_management_validate_tenant_rent'
+  );
+
+  $account = \Drupal::currentUser();
+  $tenant_options = [];
+
+  if ($account->hasRole('owner') && !$account->hasPermission('administer nodes')) {
+    $hostel_ids = array_keys(_hostel_management_get_owner_hostel_options($account));
+    if (!empty($hostel_ids)) {
+      $tenant_ids = \Drupal::entityQuery('node')
+        ->accessCheck(FALSE)
+        ->condition('type', 'tenant')
+        ->condition('status', 1)
+        ->condition('field_tenant_hostel.target_id', $hostel_ids, 'IN')
+        ->sort('title', 'ASC')
+        ->execute();
+
+      foreach (Node::loadMultiple($tenant_ids) as $tenant) {
+        $tenant_options[$tenant->id()] = $tenant->label();
+      }
+    }
+
+    if (isset($form['field_rent_tenant']['widget']['#options'])) {
+      $form['field_rent_tenant']['widget']['#options'] = $tenant_options;
+    }
+    if (isset($form['field_rent_tenant']['widget'][0]['target_id']['#options'])) {
+      $form['field_rent_tenant']['widget'][0]['target_id']['#options'] = $tenant_options;
+    }
+  }
+
+  // Prefill & lock tenant & hostel if ?tenant=<nid> is passed.
+  $prefill_tenant_id = \Drupal::request()->query->get('tenant');
+  if (is_numeric($prefill_tenant_id)) {
+    $tenant_node = Node::load((int) $prefill_tenant_id);
+    if ($tenant_node && $tenant_node->bundle() === 'tenant' && (empty($tenant_options) || isset($tenant_options[(int) $prefill_tenant_id]))) {
+      if (isset($form['field_rent_tenant']['widget']['#default_value'])) {
+        $form['field_rent_tenant']['widget']['#default_value'] = [(int) $prefill_tenant_id];
+      }
+      $form['field_rent_tenant']['#disabled'] = TRUE;
+
+      $tenant_hostel_id = $tenant_node->get('field_tenant_hostel')->target_id;
+      if ($tenant_hostel_id && isset($form['field_rent_hostel']['widget']['#default_value'])) {
+        $form['field_rent_hostel']['widget']['#default_value'] = [(int) $tenant_hostel_id];
+      }
+      $form['field_rent_hostel']['#disabled'] = TRUE;
+
+      if (isset($form['field_rent_amount']['widget'][0]['value']['#default_value']) && !$tenant_node->get('field_tenant_monthly_rent')->isEmpty()) {
+        $form['field_rent_amount']['widget'][0]['value']['#default_value'] = $tenant_node->get('field_tenant_monthly_rent')->value;
+      }
+    }
+  }
+
+  // Hide title field; auto-generated on save via hook_node_presave().
+  if (isset($form['title'])) {
+    $form['title']['#access'] = FALSE;
+    if (isset($form['title']['widget'][0]['value'])) {
+      $form['title']['widget'][0]['value']['#required'] = FALSE;
+      if (empty($form['title']['widget'][0]['value']['#default_value'])) {
+        $form['title']['widget'][0]['value']['#default_value'] = 'Rental payment';
+      }
+    }
+  }
+
+  // Group Period Start Date and Period End Date under "For the period".
+  $form['rent_period_group'] = [
+    '#type' => 'fieldset',
+    '#title' => t('For the period'),
+    '#weight' => 3,
+    '#attributes' => ['class' => ['nf-period-group']],
+  ];
+
+  if (isset($form['field_rent_period_start'])) {
+    $form['field_rent_period_start']['#group'] = 'rent_period_group';
+    $form['field_rent_period_start']['widget']['#title'] = t('Start Date');
+    if (isset($form['field_rent_period_start']['widget'][0]['value'])) {
+      $form['field_rent_period_start']['widget'][0]['value']['#title'] = t('Start Date');
+    }
+  }
+
+  if (isset($form['field_rent_period_end'])) {
+    $form['field_rent_period_end']['#group'] = 'rent_period_group';
+    $form['field_rent_period_end']['widget']['#title'] = t('End Date');
+    if (isset($form['field_rent_period_end']['widget'][0]['value'])) {
+      $form['field_rent_period_end']['widget'][0]['value']['#title'] = t('End Date');
+    }
+  }
+}
+
+/**
+ * Validates Tenant Rent ownership, matching hostel/tenant, amount, and period.
+ */
+function hostel_management_validate_tenant_rent(&$form, FormStateInterface $form_state): void {
+  _hostel_management_validate_owned_hostel_field(
+    $form_state,
+    'field_rent_hostel',
+    t('You can only log rent payments for your own Hostels.')
+  );
+
+  $account = \Drupal::currentUser();
+  $hostel_values = $form_state->getValue('field_rent_hostel');
+  $hostel_id = (int) ($hostel_values[0]['target_id'] ?? $hostel_values['target_id'] ?? 0);
+
+  $tenant_values = $form_state->getValue('field_rent_tenant');
+  $tenant_id = (int) ($tenant_values[0]['target_id'] ?? $tenant_values['target_id'] ?? 0);
+
+  if ($tenant_id <= 0) {
+    $form_state->setErrorByName('field_rent_tenant', t('Please select a valid Tenant.'));
+    return;
+  }
+
+  $tenant = Node::load($tenant_id);
+  if (!$tenant || $tenant->bundle() !== 'tenant') {
+    $form_state->setErrorByName('field_rent_tenant', t('The selected Tenant is invalid.'));
+    return;
+  }
+
+  $tenant_hostel_id = (int) $tenant->get('field_tenant_hostel')->target_id;
+  if ($hostel_id > 0 && $tenant_hostel_id !== $hostel_id) {
+    $form_state->setErrorByName(
+      'field_rent_tenant',
+      t('The selected Tenant does not belong to the selected Hostel.')
+    );
+  }
+
+  if ($account->hasRole('owner') && !$account->hasPermission('administer nodes')) {
+    $tenant_hostel = $tenant->get('field_tenant_hostel')->entity;
+    if (!$tenant_hostel || (int) $tenant_hostel->get('field_hostel_owner')->target_id !== (int) $account->id()) {
+      $form_state->setErrorByName(
+        'field_rent_tenant',
+        t('You can only log rent payments for Tenants in your own Hostels.')
+      );
+    }
+  }
+
+  $amount_values = $form_state->getValue('field_rent_amount');
+  $amount = $amount_values[0]['value'] ?? $amount_values['value'] ?? NULL;
+  if (!is_numeric($amount) || (float) $amount <= 0) {
+    $form_state->setErrorByName('field_rent_amount', t('Rent amount must be greater than zero.'));
+  }
+
+  $start_val = $form_state->getValue('field_rent_period_start')[0]['value'] ?? NULL;
+  $end_val = $form_state->getValue('field_rent_period_end')[0]['value'] ?? NULL;
+  if ($start_val && $end_val) {
+    $start_str = is_object($start_val) ? $start_val->format('Y-m-d') : (string) $start_val;
+    $end_str = is_object($end_val) ? $end_val->format('Y-m-d') : (string) $end_val;
+    if ($end_str < $start_str) {
+      $form_state->setErrorByName('field_rent_period_end', t('Period End Date cannot be earlier than Period Start Date.'));
+    }
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for Staff node form.
+ */
+function hostel_management_form_node_staff_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  _hostel_management_alter_hostel_node_form(
+    $form,
+    'field_staff_hostel',
+    'hostel_management_validate_staff_hostel'
+  );
+}
+
+/**
+ * Validates that an Owner assigns Staff only to their own Hostel.
+ */
+function hostel_management_validate_staff_hostel(&$form, FormStateInterface $form_state) {
+  _hostel_management_validate_owned_hostel_field(
+    $form_state,
+    'field_staff_hostel',
+    t('You can assign Staff only to your own Hostels.')
+  );
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for Tenant node form.
+ */
+function hostel_management_form_node_tenant_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  _hostel_management_alter_hostel_node_form(
+    $form,
+    'field_tenant_hostel',
+    'hostel_management_validate_tenant_hostel'
+  );
+}
+
+/**
+ * Validates Tenant Hostel ownership.
+ */
+function hostel_management_validate_tenant_hostel(&$form, FormStateInterface $form_state) {
+  _hostel_management_validate_owned_hostel_field(
+    $form_state,
+    'field_tenant_hostel',
+    t('You can assign Tenants only to your own Hostels.')
+  );
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for Expense node form.
+ */
+function hostel_management_form_node_expense_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  _hostel_management_alter_hostel_node_form(
+    $form,
+    'field_expense_hostel',
+    'hostel_management_validate_expense_hostel'
+  );
+}
+
+/**
+ * Validates that an Expense belongs to the current Owner's Hostel.
+ */
+function hostel_management_validate_expense_hostel(&$form, FormStateInterface $form_state) {
+  _hostel_management_validate_owned_hostel_field(
+    $form_state,
+    'field_expense_hostel',
+    t('Please select a Hostel assigned to your account.')
+  );
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for Inventory node form.
+ */
+function hostel_management_form_node_inventory_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  _hostel_management_alter_hostel_node_form(
+    $form,
+    'field_inventory_hostel',
+    'hostel_management_validate_inventory_hostel'
+  );
+}
+
+/**
+ * Validates that Inventory belongs to the current Owner's Hostel.
+ */
+function hostel_management_validate_inventory_hostel(&$form, FormStateInterface $form_state) {
+  _hostel_management_validate_owned_hostel_field(
+    $form_state,
+    'field_inventory_hostel',
+    t('Please select a Hostel assigned to your account.')
+  );
+}
+
+/**
+ * Restrict Stock Movement inventory selection to the current Owner.
+ */
+function hostel_management_form_node_stock_movement_form_alter(
+  &$form,
+  FormStateInterface $form_state,
+  $form_id
+) {
+  $account = \Drupal::currentUser();
+  $options = [];
+
+  if ($account->hasRole('owner') && !$account->hasPermission('administer nodes')) {
+    $hostel_ids = array_keys(_hostel_management_get_owner_hostel_options($account));
+
+    if (!empty($hostel_ids)) {
+      $inventory_ids = \Drupal::entityQuery('node')
+        ->accessCheck(FALSE)
+        ->condition('type', 'inventory')
+        ->condition('status', 1)
+        ->condition('field_inventory_hostel.target_id', $hostel_ids, 'IN')
+        ->sort('title', 'ASC')
+        ->execute();
+
+      foreach (Node::loadMultiple($inventory_ids) as $inventory) {
+        $hostel = $inventory->get('field_inventory_hostel')->entity;
+        $options[$inventory->id()] = $inventory->label() . ($hostel ? ' (' . $hostel->label() . ')' : '');
+      }
+    }
+
+    if (isset($form['field_movement_inventory']['widget']['#options'])) {
+      $form['field_movement_inventory']['widget']['#options'] = $options;
+    }
+    if (isset($form['field_movement_inventory']['widget'][0]['target_id']['#options'])) {
+      $form['field_movement_inventory']['widget'][0]['target_id']['#options'] = $options;
+    }
+  }
+
+  // Prefill inventory item if passed via ?inventory=<nid> (e.g. from Restock button).
+  $prefill_id = \Drupal::request()->query->get('inventory');
+  if (is_numeric($prefill_id) && (empty($options) || isset($options[(int) $prefill_id]))) {
+    if (isset($form['field_movement_inventory']['widget']['#default_value'])) {
+      $form['field_movement_inventory']['widget']['#default_value'] = [(int) $prefill_id];
+    }
+  }
+
+  if (isset($form['revision_information'])) {
+    $form['revision_information']['#access'] = FALSE;
+  }
+  if (isset($form['revision_log'])) {
+    $form['revision_log']['#access'] = FALSE;
+  }
+
+  $form['#validate'][] = 'hostel_management_validate_stock_movement_inventory';
+}
+
+/**
+ * Validate Stock Movement Inventory ownership and quantity.
+ */
+function hostel_management_validate_stock_movement_inventory(
+  &$form,
+  FormStateInterface $form_state
+) {
+  $account = \Drupal::currentUser();
+
+  $values = $form_state->getValue('field_movement_inventory');
+  $inventory_id = $values[0]['target_id'] ?? $values['target_id'] ?? NULL;
+
+  if (!is_numeric($inventory_id)) {
+    $form_state->setErrorByName('field_movement_inventory', t('Please select a valid Inventory item.'));
+    return;
+  }
+
+  $inventory = Node::load($inventory_id);
+  if (!$inventory || $inventory->bundle() !== 'inventory') {
+    $form_state->setErrorByName('field_movement_inventory', t('The selected Inventory item is invalid.'));
+    return;
+  }
+
+  if ($account->hasRole('owner') && !$account->hasPermission('administer nodes')) {
+    $hostel = $inventory->get('field_inventory_hostel')->entity;
+    if (!$hostel || (int) $hostel->get('field_hostel_owner')->target_id !== (int) $account->id()) {
+      $form_state->setErrorByName(
+        'field_movement_inventory',
+        t('You can only record stock movements for your own Hostels.')
+      );
+      return;
+    }
+  }
+
+  $type_values = $form_state->getValue('field_movement_type');
+  $movement_type = $type_values[0]['value'] ?? $type_values['value'] ?? NULL;
+
+  $quantity_values = $form_state->getValue('field_movement_quantity');
+  $quantity = $quantity_values[0]['value'] ?? $quantity_values['value'] ?? NULL;
+
+  if (!is_numeric($quantity) || (float) $quantity < 0) {
+    $form_state->setErrorByName('field_movement_quantity', t('Please enter a valid non-negative quantity.'));
+    return;
+  }
+
+  $quantity = (float) $quantity;
+
+  if (in_array($movement_type, ['stock_in', 'stock_out'], TRUE) && $quantity <= 0) {
+    $form_state->setErrorByName(
+      'field_movement_quantity',
+      t('Stock In and Stock Out quantities must be greater than zero.')
+    );
+    return;
+  }
+
+  if ($movement_type === 'stock_out') {
+    $available_quantity = (float) $inventory->get('field_inventory_quantity')->value;
+    if ($quantity > $available_quantity) {
+      $form_state->setErrorByName(
+        'field_movement_quantity',
+        t('Insufficient stock. Available quantity: @quantity', [
+          '@quantity' => $available_quantity,
+        ])
+      );
+    }
+  }
+}
+
+/**
+ * Implements hook_node_presave().
+ */
+function hostel_management_node_presave(NodeInterface $node) {
+  if ($node->bundle() !== 'tenant_rent') {
+    return;
+  }
+
+  $tenant = $node->get('field_rent_tenant')->entity;
+  $tenant_name = $tenant ? $tenant->label() : 'Tenant';
+
+  $start = $node->get('field_rent_period_start')->value;
+  $end = $node->get('field_rent_period_end')->value;
+
+  $start_fmt = $start ? date('d M Y', strtotime($start)) : '-';
+  $end_fmt = $end ? date('d M Y', strtotime($end)) : '-';
+
+  $node->setTitle("Rental for {$tenant_name} ({$start_fmt} - {$end_fmt})");
+}
+
+/**
+ * Syncs a clean /hostels/<slug> alias for a Hostel's public /hostel/{id} page.
+ */
+function _hostel_management_sync_hostel_public_alias(NodeInterface $node): void {
+  if ($node->bundle() !== 'hostel') {
+    return;
+  }
+
+  $source_path = '/hostel/' . $node->id();
+  $langcode = $node->language()->getId();
+
+  if (\Drupal::hasService('pathauto.alias_cleaner')) {
+    $slug = \Drupal::service('pathauto.alias_cleaner')->cleanString((string) $node->label());
+  }
+  else {
+    $slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', (string) $node->label()), '-'));
+  }
+
+  $slug = $slug !== '' ? $slug : 'hostel-' . $node->id();
+  $desired_alias = '/hostels/' . $slug;
+
+  $storage = \Drupal::entityTypeManager()->getStorage('path_alias');
+
+  // Avoid colliding with a different node's alias.
+  $conflict_ids = $storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('alias', $desired_alias)
+    ->condition('path', $source_path, '<>')
+    ->execute();
+  if (!empty($conflict_ids)) {
+    $desired_alias .= '-' . $node->id();
+  }
+
+  $existing_ids = $storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('path', $source_path)
+    ->condition('langcode', $langcode)
+    ->execute();
+
+  if (!empty($existing_ids)) {
+    $alias_entity = $storage->load(reset($existing_ids));
+    if ($alias_entity && $alias_entity->getAlias() !== $desired_alias) {
+      $alias_entity->setAlias($desired_alias);
+      $alias_entity->save();
+    }
+  }
+  else {
+    $storage->create([
+      'path' => $source_path,
+      'alias' => $desired_alias,
+      'langcode' => $langcode,
+    ])->save();
+  }
+}
+
+/**
+ * Implements hook_node_insert().
+ */
+function hostel_management_node_insert(NodeInterface $node) {
+  if ($node->bundle() === 'hostel') {
+    _hostel_management_sync_hostel_public_alias($node);
+    return;
+  }
+
+  if ($node->bundle() !== 'stock_movement') {
+    return;
+  }
+
+  if ($node->get('field_movement_inventory')->isEmpty()) {
+    return;
+  }
+
+  $inventory = $node->get('field_movement_inventory')->entity;
+  if (!$inventory || $inventory->bundle() !== 'inventory') {
+    return;
+  }
+
+  $movement_type = $node->get('field_movement_type')->value;
+  $movement_quantity = (float) $node->get('field_movement_quantity')->value;
+  $current_quantity = (float) $inventory->get('field_inventory_quantity')->value;
+
+  if ($movement_type === 'stock_in') {
+    $new_quantity = $current_quantity + $movement_quantity;
+  }
+  elseif ($movement_type === 'stock_out') {
+    $new_quantity = $current_quantity - $movement_quantity;
+  }
+  elseif ($movement_type === 'adjustment') {
+    $new_quantity = $movement_quantity;
+  }
+  else {
+    return;
+  }
+
+  $inventory->set('field_inventory_quantity', $new_quantity);
+
+  $minimum_stock = (float) ($inventory->get('field_inventory_minimum_stock')->value ?: 0);
+
+  if ($new_quantity <= 0) {
+    $inventory->set('field_inventory_status', 'out_of_stock');
+  }
+  elseif ($minimum_stock > 0 && $new_quantity <= $minimum_stock) {
+    $inventory->set('field_inventory_status', 'low_stock');
+  }
+  else {
+    $inventory->set('field_inventory_status', 'available');
+  }
+
+  $inventory->save();
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function hostel_management_node_update(NodeInterface $node) {
+  if ($node->bundle() === 'hostel') {
+    _hostel_management_sync_hostel_public_alias($node);
+  }
+}
+
+/**
+ * Implements hook_node_delete().
+ */
+function hostel_management_node_delete(NodeInterface $node) {
+  if ($node->bundle() !== 'hostel') {
+    return;
+  }
+
+  $storage = \Drupal::entityTypeManager()->getStorage('path_alias');
+  $ids = $storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('path', '/hostel/' . $node->id())
+    ->execute();
+  if (!empty($ids)) {
+    $storage->delete($storage->loadMultiple($ids));
+  }
+}

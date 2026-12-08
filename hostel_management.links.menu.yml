@@ -1,0 +1,88 @@
+
+# Owner Dashboard
+hostel_management.owner_dashboard:
+  title: 'Dashboard'
+  description: 'Overview of your hostel operations.'
+  route_name: hostel_management.owner_dashboard
+  menu_name: account
+  weight: 5
+
+# Hostel Operations Group
+hostel_management.hostel_operations:
+  title: 'Hostel Operations'
+  route_name: '<nolink>'
+  menu_name: account
+  weight: 10
+  expanded: true
+
+hostel_management.staff_list:
+  title: 'Staff'
+  description: 'Manage staff across your hostels.'
+  route_name: hostel_management.staff_list
+  parent: hostel_management.hostel_operations
+  menu_name: account
+  weight: 1
+
+hostel_management.tenant_list:
+  title: 'Tenants'
+  description: 'Manage tenants across your hostels.'
+  route_name: hostel_management.tenant_list
+  parent: hostel_management.hostel_operations
+  menu_name: account
+  weight: 2
+
+# Finance Group
+hostel_management.finance_group:
+  title: 'Finance'
+  route_name: '<nolink>'
+  menu_name: account
+  weight: 20
+  expanded: true
+
+hostel_management.expense_list:
+  title: 'Expenses'
+  description: 'Manage expenses across your hostels.'
+  route_name: hostel_management.expense_list
+  parent: hostel_management.finance_group
+  menu_name: account
+  weight: 1
+
+hostel_management.tenant_rent_list:
+  title: 'Tenant Rental History'
+  description: 'Track tenant rental payments across your hostels.'
+  route_name: hostel_management.tenant_rent_list
+  parent: hostel_management.finance_group
+  menu_name: account
+  weight: 2
+
+# Inventory Group
+hostel_management.inventory_group:
+  title: 'Inventory & Stock'
+  route_name: '<nolink>'
+  menu_name: account
+  weight: 30
+  expanded: true
+
+hostel_management.inventory_list:
+  title: 'Inventories'
+  description: 'Manage inventory across your hostels.'
+  route_name: hostel_management.inventory_list
+  parent: hostel_management.inventory_group
+  menu_name: account
+  weight: 1
+
+hostel_management.stock_movement_list:
+  title: 'Stock Movement History'
+  description: 'View inventory stock transactions.'
+  route_name: hostel_management.stock_movement_list
+  parent: hostel_management.inventory_group
+  menu_name: account
+  weight: 2
+
+hostel_management.inventory_report:
+  title: 'Inventory Reports'
+  description: 'View hostel-wise inventory reports.'
+  route_name: hostel_management.inventory_report
+  parent: hostel_management.inventory_group
+  menu_name: account
+  weight: 3

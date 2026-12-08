@@ -1,0 +1,235 @@
+<?php
+
+/**
+ * @file
+ * Hooks for Hostel User Profile submodule.
+ */
+
+use Drupal\Core\Ajax\AjaxResponse;
+use Drupal\Core\Ajax\CloseModalDialogCommand;
+use Drupal\Core\Ajax\RedirectCommand;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\user\Entity\User;
+
+/**
+ * Implements hook_theme_registry_alter().
+ */
+function hostel_user_profile_theme_registry_alter(array &$theme_registry) {
+  $module_path = \Drupal::service('extension.list.module')->getPath('hostel_user_profile');
+  if (isset($theme_registry['user'])) {
+    $theme_registry['user']['path'] = $module_path . '/templates';
+    $theme_registry['user']['template'] = 'user';
+  }
+}
+
+/**
+ * Implements hook_user_format_name_alter().
+ */
+function hostel_user_profile_user_format_name_alter(&$name, AccountInterface $account) {
+  $user = $account instanceof User ? $account : User::load($account->id());
+  if (!$user) {
+    return;
+  }
+
+  $first = $user->hasField('field_user_first_name') ? trim((string) $user->get('field_user_first_name')->value) : '';
+  $last = $user->hasField('field_user_last_name') ? trim((string) $user->get('field_user_last_name')->value) : '';
+  $full = trim($first . ' ' . $last);
+
+  if ($full !== '') {
+    $name = $full;
+  }
+}
+
+/**
+ * Implements hook_preprocess_user().
+ */
+function hostel_user_profile_preprocess_user(array &$variables) {
+  /** @var \Drupal\user\UserInterface|null $account */
+  $account = $variables['user'] ?? ($variables['elements']['#user'] ?? NULL);
+  if (!$account) {
+    return;
+  }
+
+  $get = static function (string $field_name) use ($account): string {
+    return ($account->hasField($field_name) && !$account->get($field_name)->isEmpty())
+      ? trim((string) $account->get($field_name)->value)
+      : '';
+  };
+
+  $first_name = $get('field_user_first_name');
+  $last_name = $get('field_user_last_name');
+  $full_name = trim($first_name . ' ' . $last_name);
+  $display_name = $full_name !== '' ? $full_name : $account->getDisplayName();
+
+  $parts = preg_split('/\s+/', trim($display_name));
+  $initials = '';
+  foreach (array_slice($parts ?: [], 0, 2) as $part) {
+    $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+  }
+  if ($initials === '') {
+    $initials = 'U';
+  }
+
+  $photo_url = '';
+  if ($account->hasField('user_picture') && !$account->get('user_picture')->isEmpty()) {
+    $picture = $account->get('user_picture')->entity;
+    if ($picture) {
+      $photo_url = $picture->createFileUrl(FALSE);
+    }
+  }
+
+  $role_storage = \Drupal::entityTypeManager()->getStorage('user_role');
+  $roles = [];
+  foreach ($account->getRoles(TRUE) as $rid) {
+    $role = $role_storage->load($rid);
+    $roles[] = $role ? $role->label() : ucfirst(str_replace('_', ' ', $rid));
+  }
+  if (empty($roles)) {
+    $roles[] = 'Member';
+  }
+
+  $node_storage = \Drupal::entityTypeManager()->getStorage('node');
+  $hostel_ids = $node_storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('type', 'hostel')
+    ->condition('field_hostel_owner.target_id', $account->id())
+    ->sort('title', 'ASC')
+    ->execute();
+
+  $hostels = [];
+  if (!empty($hostel_ids)) {
+    foreach ($node_storage->loadMultiple($hostel_ids) as $hostel) {
+      $h_status = $hostel->hasField('field_hostel_status') ? (string) $hostel->get('field_hostel_status')->value : 'active';
+      $tenants_count = (int) $node_storage->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('type', 'tenant')
+        ->condition('status', 1)
+        ->condition('field_tenant_hostel.target_id', $hostel->id())
+        ->condition('field_tenant_status', 'active')
+        ->count()
+        ->execute();
+      $staff_count = (int) $node_storage->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('type', 'staff')
+        ->condition('status', 1)
+        ->condition('field_staff_hostel.target_id', $hostel->id())
+        ->condition('field_staff_status', 'active')
+        ->count()
+        ->execute();
+
+      $hostels[] = [
+        'name' => $hostel->label(),
+        'status' => ucfirst($h_status ?: 'active'),
+        'is_active' => ($h_status !== 'inactive'),
+        'phone' => $hostel->hasField('field_hostel_phone') ? ($hostel->get('field_hostel_phone')->value ?: '-') : '-',
+        'tenants_count' => $tenants_count,
+        'staff_count' => $staff_count,
+        'public_url' => Url::fromRoute('hostel_management.hostel_public_page', ['node' => $hostel->id()])->toString(),
+      ];
+    }
+  }
+
+  $city = $get('field_user_city');
+  $state = $get('field_user_state');
+  $pincode = $get('field_user_pincode');
+  $location_parts = array_filter([$city, $state]);
+  $location = implode(', ', $location_parts);
+  if ($pincode !== '') {
+    $location = $location !== '' ? ($location . ' - ' . $pincode) : $pincode;
+  }
+
+  $variables['nf_profile'] = [
+    'display_name' => $display_name,
+    'username' => $account->getAccountName(),
+    'initials' => $initials,
+    'photo_url' => $photo_url,
+    'email' => $account->getEmail() ?: '-',
+    'first_name' => $first_name,
+    'last_name' => $last_name,
+    'phone' => $get('field_user_phone'),
+    'address' => $get('field_user_address'),
+    'location' => $location,
+    'bio' => $get('field_user_bio'),
+    'is_active' => $account->isActive(),
+    'status' => $account->isActive() ? 'Active' : 'Blocked',
+    'roles' => $roles,
+    'member_since' => $account->getCreatedTime() ? date('d M Y', (int) $account->getCreatedTime()) : '-',
+    'last_access' => $account->getLastAccessedTime() ? date('d M Y, h:i A', (int) $account->getLastAccessedTime()) : 'Never',
+    'edit_url' => $account->access('update') ? Url::fromRoute('entity.user.edit_form', ['user' => $account->id()])->toString() : '',
+    'dashboard_url' => $account->hasPermission('access hostel owner dashboard') ? Url::fromRoute('hostel_management.owner_dashboard')->toString() : '',
+    'hostels' => $hostels,
+  ];
+  $variables['#attached']['library'][] = 'core/drupal.dialog.ajax';
+}
+
+/**
+ * Implements hook_menu_local_tasks_alter().
+ */
+function hostel_user_profile_menu_local_tasks_alter(&$data, $route_name) {
+  if ($route_name === 'entity.user.canonical') {
+    unset($data['tabs'][0]);
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_form.
+ */
+function hostel_user_profile_form_user_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  $profile_fields = [
+    'field_user_first_name',
+    'field_user_last_name',
+    'field_user_phone',
+    'field_user_address',
+    'field_user_city',
+    'field_user_state',
+    'field_user_pincode',
+    'field_user_bio',
+    'user_picture',
+  ];
+
+  $form['nf_profile_details'] = [
+    '#type' => 'details',
+    '#title' => t('Profile Details'),
+    '#open' => TRUE,
+    '#weight' => -10,
+  ];
+
+  foreach ($profile_fields as $field_name) {
+    if (isset($form[$field_name])) {
+      $form[$field_name]['#group'] = 'nf_profile_details';
+    }
+  }
+
+  $wrapper_format = (string) \Drupal::request()->query->get('_wrapper_format', '');
+  if ($wrapper_format === 'drupal_modal' || $form_state->get('nf_is_modal')) {
+    $form_state->set('nf_is_modal', TRUE);
+    if (isset($form['actions']['submit'])) {
+      $form['actions']['submit']['#ajax'] = [
+        'callback' => 'hostel_user_profile_user_modal_ajax_submit',
+      ];
+    }
+  }
+}
+
+/**
+ * AJAX submit callback for User edit form opened inside a modal dialog.
+ */
+function hostel_user_profile_user_modal_ajax_submit(array &$form, FormStateInterface $form_state) {
+  if ($form_state->hasAnyErrors()) {
+    return $form;
+  }
+
+  $response = new AjaxResponse();
+  $response->addCommand(new CloseModalDialogCommand());
+
+  $entity = $form_state->getFormObject()->getEntity();
+  if ($entity && $entity->id()) {
+    $response->addCommand(new RedirectCommand(
+      Url::fromRoute('entity.user.canonical', ['user' => $entity->id()])->toString()
+    ));
+  }
+
+  return $response;
+}

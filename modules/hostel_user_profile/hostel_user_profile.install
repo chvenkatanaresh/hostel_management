@@ -1,0 +1,154 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for Hostel User Profile submodule.
+ */
+
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
+use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+
+/**
+ * Implements hook_install().
+ */
+function hostel_user_profile_install() {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $storage_handler = $entity_type_manager->getStorage('field_storage_config');
+  $config_handler = $entity_type_manager->getStorage('field_config');
+
+  $fields = [
+    'field_user_first_name' => [
+      'label' => 'First Name',
+      'type' => 'string',
+      'storage_settings' => ['max_length' => 100],
+      'widget' => 'string_textfield',
+      'widget_settings' => ['size' => 60],
+      'formatter' => 'string',
+      'weight' => -4,
+    ],
+    'field_user_last_name' => [
+      'label' => 'Last Name',
+      'type' => 'string',
+      'storage_settings' => ['max_length' => 100],
+      'widget' => 'string_textfield',
+      'widget_settings' => ['size' => 60],
+      'formatter' => 'string',
+      'weight' => -3,
+    ],
+    'field_user_phone' => [
+      'label' => 'Phone Number',
+      'type' => 'telephone',
+      'storage_settings' => [],
+      'widget' => 'telephone_default',
+      'widget_settings' => [],
+      'formatter' => 'basic_string',
+      'weight' => -2,
+    ],
+    'field_user_address' => [
+      'label' => 'Address',
+      'type' => 'string_long',
+      'storage_settings' => [],
+      'widget' => 'string_textarea',
+      'widget_settings' => ['rows' => 3],
+      'formatter' => 'basic_string',
+      'weight' => -1,
+    ],
+    'field_user_city' => [
+      'label' => 'City',
+      'type' => 'string',
+      'storage_settings' => ['max_length' => 100],
+      'widget' => 'string_textfield',
+      'widget_settings' => ['size' => 40],
+      'formatter' => 'string',
+      'weight' => 0,
+    ],
+    'field_user_state' => [
+      'label' => 'State',
+      'type' => 'string',
+      'storage_settings' => ['max_length' => 100],
+      'widget' => 'string_textfield',
+      'widget_settings' => ['size' => 40],
+      'formatter' => 'string',
+      'weight' => 1,
+    ],
+    'field_user_pincode' => [
+      'label' => 'PIN / Postal Code',
+      'type' => 'string',
+      'storage_settings' => ['max_length' => 20],
+      'widget' => 'string_textfield',
+      'widget_settings' => ['size' => 20],
+      'formatter' => 'string',
+      'weight' => 2,
+    ],
+    'field_user_bio' => [
+      'label' => 'About / Bio',
+      'type' => 'string_long',
+      'storage_settings' => [],
+      'widget' => 'string_textarea',
+      'widget_settings' => ['rows' => 3],
+      'formatter' => 'basic_string',
+      'weight' => 3,
+    ],
+  ];
+
+  foreach ($fields as $field_name => $def) {
+    if (!$storage_handler->load('user.' . $field_name)) {
+      FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'user',
+        'type' => $def['type'],
+        'cardinality' => 1,
+        'settings' => $def['storage_settings'],
+      ])->save();
+    }
+
+    if (!$config_handler->load('user.user.' . $field_name)) {
+      FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'user',
+        'bundle' => 'user',
+        'label' => $def['label'],
+        'required' => FALSE,
+        'settings' => [],
+      ])->save();
+    }
+  }
+
+  $form_display = $entity_type_manager->getStorage('entity_form_display')->load('user.user.default');
+  if (!$form_display) {
+    $form_display = EntityFormDisplay::create([
+      'targetEntityType' => 'user',
+      'bundle' => 'user',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  foreach ($fields as $field_name => $def) {
+    $form_display->setComponent($field_name, [
+      'type' => $def['widget'],
+      'weight' => $def['weight'],
+      'settings' => $def['widget_settings'],
+    ]);
+  }
+  $form_display->save();
+
+  $view_display = $entity_type_manager->getStorage('entity_view_display')->load('user.user.default');
+  if (!$view_display) {
+    $view_display = EntityViewDisplay::create([
+      'targetEntityType' => 'user',
+      'bundle' => 'user',
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  foreach ($fields as $field_name => $def) {
+    $view_display->setComponent($field_name, [
+      'type' => $def['formatter'],
+      'label' => 'above',
+      'weight' => $def['weight'],
+    ]);
+  }
+  $view_display->save();
+}

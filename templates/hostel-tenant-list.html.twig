@@ -1,0 +1,128 @@
+{% import '@hostel_management/_action-icons.html.twig' as icons %}
+<div class="tenant-management">
+
+  <div class="tenant-page-header">
+    <div>
+      <p>Manage tenants, rooms, and monthly rent across your hostels.</p>
+    </div>
+
+    <a href="{{ add_tenant_url }}" class="tenant-add-button use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>
+      <span>+</span> Add Tenant
+    </a>
+  </div>
+
+  <div class="tenant-summary">
+    <div class="tenant-summary-card">
+      <span class="summary-label">Total Tenants</span>
+      <strong>{{ total_tenants }}</strong>
+      <span class="summary-description">Matching tenants</span>
+    </div>
+
+    <div class="tenant-summary-card">
+      <span class="summary-label">Active Tenants</span>
+      <strong>{{ active_tenants }}</strong>
+      <span class="summary-description">Currently staying</span>
+    </div>
+
+    <div class="tenant-summary-card">
+      <span class="summary-label">Inactive Tenants</span>
+      <strong>{{ inactive_tenants }}</strong>
+      <span class="summary-description">Moved out / inactive</span>
+    </div>
+  </div>
+
+  <div class="tenant-table-section">
+    <form method="get" action="{{ path('hostel_management.tenant_list') }}" class="tenant-filter-form">
+      <input type="search" name="search" value="{{ search }}" placeholder="Search tenant name">
+
+      {% if hostels|length > 1 %}
+        <select name="hostel">
+          <option value="all" {% if selected_hostel == 'all' %}selected{% endif %}>All Hostels</option>
+          {% for h in hostels %}
+            <option value="{{ h.id }}" {% if selected_hostel == h.id %}selected{% endif %}>{{ h.label }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+
+      <select name="status">
+        <option value="">All Statuses</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+
+      <button type="submit">Search</button>
+      <a href="{{ path('hostel_management.tenant_list') }}">Reset</a>
+    </form>
+
+    <div class="tenant-table-header">
+      <div>
+        <h2>All Tenants</h2>
+        <p>Tenant details across your assigned hostels.</p>
+      </div>
+    </div>
+
+    {% if grouped_tenants %}
+      {% for group in grouped_tenants %}
+        <div class="hm-hostel-group">
+          <div class="hm-hostel-group-header">
+            <h3>{{ group.hostel_name }}</h3>
+            <span class="hm-hostel-count">{{ group.items|length }} tenant{{ group.items|length == 1 ? '' : 's' }}</span>
+          </div>
+
+          <div class="tenant-table-wrapper">
+            <table class="tenant-table">
+              <thead>
+                <tr>
+                  <th>Tenant Name</th>
+                  <th>Room</th>
+                  <th>Phone</th>
+                  <th>Monthly Rent</th>
+                  <th>This Month</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for tenant in group.items %}
+                  <tr>
+                    <td><div class="tenant-name">{{ tenant.name }}</div></td>
+                    <td><span class="room-pill">{{ tenant.room }}</span></td>
+                    <td>{{ tenant.phone }}</td>
+                    <td class="tenant-rent">{{ tenant.rent }}</td>
+                    <td>
+                      {% if tenant.rent_status_class %}
+                        <span class="rent-status {{ tenant.rent_status_class }}">{{ tenant.rent_status }}</span>
+                      {% else %}
+                        -
+                      {% endif %}
+                    </td>
+                    <td>
+                      <span class="tenant-status {{ tenant.status_class }}">{{ tenant.status }}</span>
+                    </td>
+                    <td class="tenant-actions hm-actions-cell">
+                      {{ icons.icon_link(tenant.collect_rent_url, 'Collect Rent', 'collect_rent', 680) }}
+                      {{ icons.icon_link(tenant.rental_history_url, 'Rental History', 'history') }}
+                      {{ icons.icon_link(tenant.view_url, 'View Tenant', 'view', 760) }}
+                      {{ icons.icon_link(tenant.edit_url, 'Edit Tenant', 'edit', 680) }}
+                      {{ icons.icon_link(tenant.delete_url, 'Delete Tenant', 'delete', 520) }}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endfor %}
+      {{ pager }}
+    {% else %}
+      <div class="tenant-empty-state">
+        <h3>No Tenants Found</h3>
+        <p>You haven't added any tenants matching this filter yet.</p>
+        <a href="{{ add_tenant_url }}" class="tenant-add-button use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>
+          + Add Your First Tenant
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+</div>

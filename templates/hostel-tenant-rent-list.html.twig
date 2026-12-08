@@ -1,0 +1,160 @@
+{% import '@hostel_management/_action-icons.html.twig' as icons %}
+<div class="tenant-rent-management">
+
+  <div class="tenant-rent-page-header">
+    <div>
+      <p>Track tenant rental payments, billing periods, payment types, and collection status across your hostels.</p>
+    </div>
+
+    <a href="{{ add_rent_url }}" class="tenant-rent-add-button use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>
+      + Add Rental Payment
+    </a>
+  </div>
+
+  <div class="tenant-rent-summary">
+    <div class="tenant-rent-summary-card">
+      <span class="summary-label">Total Rental Payments</span>
+      <strong>{{ total_logs }}</strong>
+      <span class="summary-description">Matching payment entries</span>
+    </div>
+
+    <div class="tenant-rent-summary-card">
+      <span class="summary-label">Total Collected</span>
+      <strong class="rent-collected-amount">{{ total_collected }}</strong>
+      <span class="summary-description">Paid &amp; partial payments</span>
+    </div>
+
+    <div class="tenant-rent-summary-card">
+      <span class="summary-label">Paid / Pending</span>
+      <strong>{{ paid_count }} / {{ pending_count }}</strong>
+      <span class="summary-description">Payment completion split</span>
+    </div>
+  </div>
+
+  <div class="tenant-rent-table-section">
+    <form method="get" action="{{ path('hostel_management.tenant_rent_list') }}" class="tenant-rent-filter-form">
+      <input type="search" name="search" value="{{ search }}" placeholder="Search receipt or reference">
+
+      {% if hostels|length > 1 %}
+        <select name="hostel" {% if lock_tenant_filter %}disabled{% endif %}>
+          <option value="all" {% if selected_hostel == 'all' %}selected{% endif %}>All Hostels</option>
+          {% for h in hostels %}
+            <option value="{{ h.id }}" {% if selected_hostel == h.id %}selected{% endif %}>{{ h.label }}</option>
+          {% endfor %}
+        </select>
+        {% if lock_tenant_filter %}
+          <input type="hidden" name="hostel" value="{{ selected_hostel }}">
+        {% endif %}
+      {% endif %}
+
+      <select name="tenant" {% if lock_tenant_filter %}disabled{% endif %}>
+        <option value="all" {% if selected_tenant == 'all' %}selected{% endif %}>All Tenants</option>
+        {% for t in tenants %}
+          <option value="{{ t.id }}" {% if selected_tenant == t.id %}selected{% endif %}>{{ t.label }}</option>
+        {% endfor %}
+      </select>
+      {% if lock_tenant_filter %}
+        <input type="hidden" name="tenant" value="{{ selected_tenant }}">
+      {% endif %}
+
+      <select name="payment_type">
+        <option value="">All Payment Types</option>
+        <option value="cash" {% if payment_filter == 'cash' %}selected{% endif %}>Cash</option>
+        <option value="upi" {% if payment_filter == 'upi' %}selected{% endif %}>UPI</option>
+        <option value="bank_transfer" {% if payment_filter == 'bank_transfer' %}selected{% endif %}>Bank Transfer</option>
+        <option value="card" {% if payment_filter == 'card' %}selected{% endif %}>Card</option>
+        <option value="cheque" {% if payment_filter == 'cheque' %}selected{% endif %}>Cheque</option>
+        <option value="other" {% if payment_filter == 'other' %}selected{% endif %}>Other</option>
+      </select>
+
+      <select name="status">
+        <option value="">All Statuses</option>
+        <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>Paid</option>
+        <option value="partial" {% if status_filter == 'partial' %}selected{% endif %}>Partial</option>
+        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+      </select>
+
+      <button type="submit">Search</button>
+      <a href="{{ path('hostel_management.tenant_rent_list') }}">Reset</a>
+    </form>
+
+    {% if active_tenant_info %}
+      <div class="rent-tenant-banner">
+        <div>
+          <span class="rent-banner-label">Tenant</span>
+          <strong>{{ active_tenant_info.name }}</strong>
+        </div>
+        <div>
+          <span class="rent-banner-label">Hostel</span>
+          <strong>{{ active_tenant_info.hostel }}</strong>
+        </div>
+        <div>
+          <span class="rent-banner-label">Room</span>
+          <strong>{{ active_tenant_info.room }}</strong>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if grouped_rent_logs %}
+      {% for group in grouped_rent_logs %}
+        <div class="hm-hostel-group">
+          {% if not active_tenant_info %}
+            <div class="hm-hostel-group-header">
+              <span>{{ group.hostel_name }}</span>
+              <span class="hm-hostel-count">{{ group.items|length }} {{ group.items|length == 1 ? 'record' : 'records' }}</span>
+            </div>
+          {% endif %}
+          <div class="tenant-rent-table-wrapper">
+            <table class="tenant-rent-table">
+              <thead>
+                <tr>
+                  {% if not active_tenant_info %}
+                    <th>Tenant</th>
+                  {% endif %}
+                  <th>Rental Period</th>
+                  <th>Amount</th>
+                  <th>Payment Type</th>
+                  <th>Received On</th>
+                  <th>Reference</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in group.items %}
+                  <tr>
+                    {% if not active_tenant_info %}
+                      <td><strong>{{ log.tenant }}</strong></td>
+                    {% endif %}
+                    <td>{{ log.period }}</td>
+                    <td class="rent-amount">{{ log.amount }}</td>
+                    <td><span class="hm-pill">{{ log.payment_type }}</span></td>
+                    <td>{{ log.received_on }}</td>
+                    <td>{{ log.reference }}</td>
+                    <td>
+                      <span class="rent-status {{ log.status_class }}">{{ log.status }}</span>
+                    </td>
+                    <td class="rent-actions hm-actions-cell">
+                      {{ icons.icon_link(log.view_url, 'View Payment', 'view', 720) }}
+                      {{ icons.icon_link(log.edit_url, 'Edit Payment', 'edit', 680) }}
+                      {{ icons.icon_link(log.delete_url, 'Delete Payment', 'delete', 520, 'rent-delete-link') }}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endfor %}
+      {{ pager }}
+    {% else %}
+      <div class="tenant-rent-empty-state">
+        <h3>No Rental Payments Found</h3>
+        <p>Start adding monthly rental payments for your tenants.</p>
+        <a href="{{ add_rent_url }}" class="tenant-rent-add-button use-ajax" data-dialog-type="modal" data-dialog-options='{"width":680}'>
+          + Add First Rental Payment
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>

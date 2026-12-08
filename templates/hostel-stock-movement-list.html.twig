@@ -1,0 +1,97 @@
+{% import '@hostel_management/_action-icons.html.twig' as icons %}
+<div class="stock-movement-management">
+
+  <div class="stock-movement-header">
+    <div>
+      <p>Track inventory additions, usage, and stock adjustments per hostel.</p>
+    </div>
+
+    <a href="{{ add_movement_url }}" class="stock-movement-add-button use-ajax" data-dialog-type="modal" data-dialog-options='{"width":640}'>
+      + Add Stock Movement
+    </a>
+  </div>
+
+  <div class="stock-movement-summary">
+    <div class="movement-summary-card">
+      <div class="movement-summary-value">{{ total_movements }}</div>
+      <div class="movement-summary-label">Total Movements</div>
+    </div>
+  </div>
+
+  <form method="get" action="{{ path('hostel_management.stock_movement_list') }}" class="hm-filter-form" style="margin-bottom:20px;">
+    <input type="search" name="search" value="{{ search }}" placeholder="Search reason or title">
+
+    {% if hostels|length > 1 %}
+      <select name="hostel">
+        <option value="all" {% if selected_hostel == 'all' %}selected{% endif %}>All Hostels</option>
+        {% for h in hostels %}
+          <option value="{{ h.id }}" {% if selected_hostel == h.id %}selected{% endif %}>{{ h.label }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+
+    <select name="type">
+      <option value="">All Movement Types</option>
+      <option value="stock_in" {% if type_filter == 'stock_in' %}selected{% endif %}>Stock In</option>
+      <option value="stock_out" {% if type_filter == 'stock_out' %}selected{% endif %}>Stock Out</option>
+      <option value="adjustment" {% if type_filter == 'adjustment' %}selected{% endif %}>Adjustment</option>
+    </select>
+
+    <button type="submit">Search</button>
+    <a href="{{ path('hostel_management.stock_movement_list') }}">Reset</a>
+  </form>
+
+  {% if grouped_movements %}
+    {% for group in grouped_movements %}
+      <div class="hm-hostel-group">
+        <div class="hm-hostel-group-header">
+          <span>{{ group.hostel_name }}</span>
+          <span class="hm-hostel-count">{{ group.items|length }} {{ group.items|length == 1 ? 'movement' : 'movements' }}</span>
+        </div>
+        <div class="stock-movement-table-wrapper">
+          <table class="stock-movement-table">
+            <thead>
+              <tr>
+                <th>Inventory Item</th>
+                <th>Movement Type</th>
+                <th>Quantity</th>
+                <th>Date</th>
+                <th>Reason / Notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for movement in group.items %}
+                <tr>
+                  <td><strong>{{ movement.inventory }}</strong></td>
+                  <td>
+                    <span class="movement-type {{ movement.type_class }}">{{ movement.type }}</span>
+                  </td>
+                  <td>{{ movement.quantity }}</td>
+                  <td>{{ movement.date }}</td>
+                  <td>{{ movement.reason }}</td>
+                  <td class="hm-actions-cell">
+                    {{ icons.icon_link(movement.view_url, 'View Movement', 'view', 720) }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="stock-movement-table-wrapper">
+      <table class="stock-movement-table">
+        <tbody>
+          <tr>
+            <td colspan="6">No stock movements found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  {{ pager }}
+
+</div>
